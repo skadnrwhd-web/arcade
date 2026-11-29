@@ -411,6 +411,14 @@ function audioInit(){
     bgmResync();
   }catch(e){ AC = null; }
 }
+function audioKick(){
+  audioInit();
+  if(!AC) return;
+  try{
+    if(AC.state === 'suspended' && AC.resume) AC.resume();
+  }catch(e){}
+  if(bgmGain && !bgmMuted && bgmNext < AC.currentTime) bgmNext = AC.currentTime + 0.06;
+}
 function tone(f1,f2,dur,type,vol,when){
   if(!AC || muted) return;
   try{
@@ -971,7 +979,7 @@ function pointerPos(e){
 }
 
 function onDown(e, isTouchLike){
-  audioInit();
+  audioKick();
   if(G.phase === 'menu') return;
   var p = pointerPos(e);
   if(G.phase === 'dead') return;
@@ -1066,7 +1074,7 @@ function bindInput(){
 
   function boostOn(e){
     e.preventDefault();
-    audioInit();
+    audioKick();
     input.boostTouch = true;
     elBoost.classList.add('down');
     if(!G.firstTouch){ G.firstTouch = true; }
@@ -1082,13 +1090,13 @@ function bindInput(){
     muted = !muted;
     if(MASTER) MASTER.gain.value = muted ? 0 : 0.42;
     elMute.textContent = muted ? '🔇' : '🔊';
-    if(!muted) audioInit();
+    if(!muted) audioKick();
   });
 
   elBgmBtn.addEventListener('click', function(e){
     if(e && e.preventDefault) e.preventDefault();
     bgmMuted = !bgmMuted;
-    audioInit();
+    audioKick();
     if(bgmGain && AC){
       try{ bgmGain.gain.setTargetAtTime(bgmMuted ? 0 : 0.5, AC.currentTime, 0.12); }
       catch(err){ bgmGain.gain.value = bgmMuted ? 0 : 0.5; }
@@ -1189,7 +1197,7 @@ function spawnPlayer(){
 }
 
 function startGame(){
-  audioInit();
+  audioKick();
   G.phase = 'play';
   G.time = 0;
   G.hudT = 0;
