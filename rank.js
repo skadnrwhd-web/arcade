@@ -19,7 +19,7 @@
     "suika-game":    { title: ["수박게임", "Suika Game"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 100000] },
     "subway-rush":   { title: ["출근길 지하철 피하기", "Subway Rush"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 300000] },
     "dragon-flight": { title: ["네온 드래곤 플라이트", "Neon Dragon Flight"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 2000000] },
-    "slither-neon":  { title: ["네온 지렁이 키우기", "Neon Worm"], better: "high", unit: ["", ""], label: ["길이", "Length"], bounds: [1, 420] },
+    "slither-neon":  { title: ["네온 지렁이 키우기", "Neon Worm"], better: "high", unit: ["", ""], label: ["길이", "Length"], bounds: [1, 99999] },
     "gem-match":     { title: ["Gem Match", "Gem Match"], better: "high", fmt: "level", label: ["기록", "Record"], bounds: [100001, 9999999] },
     "dodge":         { title: ["네온 닷지", "Neon Dodge"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 100000] },
     "pairs":         { title: ["짝 맞추기", "Pair Match"], better: "low", unit: ["번", " moves"], label: ["횟수", "Moves"], bounds: [8, 300] },
