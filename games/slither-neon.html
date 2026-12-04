@@ -54,6 +54,7 @@
   .buff.hyper{border-color:rgba(255,120,230,.6);color:#ffd0f6;box-shadow:0 0 14px rgba(255,110,225,.35)}
   .buff.shield{border-color:rgba(140,255,220,.68);color:#ccfff4;box-shadow:0 0 14px rgba(90,255,200,.28)}
   .buff.fever{border-color:rgba(255,190,70,.72);color:#ffe9b0;box-shadow:0 0 16px rgba(255,165,40,.4)}
+  .buff.bolt{border-color:rgba(176,255,120,.78);color:#ecffc6;box-shadow:0 0 16px rgba(150,255,80,.45)}
   .buff .bar{width:26px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
   .buff .bar i{display:block;height:100%;background:currentColor;transform-origin:left center}
 
@@ -271,7 +272,7 @@
   <div id="menu" class="overlay">
     <div class="card">
       <div class="logo"><span class="em">🐍</span> 네온 지렁이 키우기</div>
-      <div class="sub">빛 구슬을 먹고 <b>몸을 키워</b> AI 지렁이 앞을 가로막아 잡으세요.<br><b>황금 보스</b>를 잡고 · <b>실드</b>·<b>피버</b>로 뒤집고 · 아레나 <b>미션</b>을 깨면 점수가 폭발합니다.</div>
+      <div class="sub">빛 구슬을 먹고 <b>몸을 키워</b> AI 지렁이 앞을 가로막아 잡으세요.<br><b>🧲 자석</b>·<b>⚡ 전격 돌진</b>·<b>🌀 워프</b>로 뒤집고, <b>길이 500마다 ☠️ 킹 보스</b>가 나타납니다.</div>
       <div class="skinlab">NEON SKIN</div>
       <div id="skins"></div>
       <button id="startBtn" class="btn">▶ 아레나 입장</button>
@@ -362,12 +363,20 @@ var AI_COLORS = [
 var AI_NAMES = ['네온테일','바이퍼','글로우','픽셀','사이렌','제로','루멘','코브라','하이드라','오로라','미라주','톡식','스텔라','노바','레이저'];
 
 var ARENA_R = 1380;
+/* v3: 한 쌍의 네온 워프 게이트 (서로 반대편) */
+var PORTAL_R = 64, PORTAL_CD = 3, PORTAL_INV = 1;
+var PORTALS = [
+  { x: -ARENA_R*0.47, y: -ARENA_R*0.30 },
+  { x:  ARENA_R*0.47, y:  ARENA_R*0.30 }
+];
 var NODE_RATIO = 0.62;
 var BOOST_MIN_LEN = 15;
 var AI_COUNT = 12;
 var FOOD_TARGET = 540;
-var MAX_LEN = 420;
-var AI_LEN_CAP = 168;
+var MAX_LEN = 9999;     /* v3: 길이(점수)는 9,999까지 계속 오른다 */
+var DRAW_CAP = 280;     /* v3: 실제로 그리는 꼬리 노드 상한 (iOS 60fps) — 점수와 시각 길이 분리 */
+var AI_LEN_CAP = 420;   /* v3: AI도 420까지 성장해 후반 긴장감 유지 */
+var KING_STEP = 500;    /* v3: 플레이어 길이 500마다 킹 보스 */
 var BOSS_FIRST = 34;
 var BOSS_EVERY = 62;
 var BOSS_LIFE = 46;
@@ -384,6 +393,9 @@ var cfg = {
   bigGain: 2.2,         /* v2: big orb multiplier (was 1.55) */
   feverMul: 1.42,
   feverTime: 7,
+  boltMul: 2.58,        /* v3: 번개 무적 돌진 배속 */
+  boltTime: 4,
+  magnetTime: 8,        /* v3: 자석 8초 */
   shakeDecay: 6.5,
   scoreOrb: 2, scoreBig: 12, scoreGold: 30, scoreKill: 60, scoreBoss: 500
 };
@@ -515,6 +527,22 @@ var sfx = {
     noiseBurst(0.7, 0.34, 900);
     tone(360, 44, 0.85, 'sawtooth', 0.16);
     tone(200, 60, 0.7, 'square', 0.08, 0.05);
+  },
+  bolt: function(){
+    noiseBurst(0.18, 0.15, 5200, 'highpass');
+    tone(1400, 320, 0.18, 'square', 0.075);
+    tone(2100, 700, 0.14, 'sawtooth', 0.055, 0.03);
+  },
+  warp: function(){
+    tone(180, 1600, 0.26, 'sine', 0.1);
+    tone(900, 120, 0.3, 'triangle', 0.07, 0.05);
+    noiseBurst(0.24, 0.1, 3600, 'highpass');
+  },
+  king: function(){
+    tone(70, 150, 0.8, 'sawtooth', 0.16);
+    tone(44, 90, 1.0, 'triangle', 0.13, 0.06);
+    noiseBurst(0.7, 0.13, 600);
+    tone(311, 233, 0.3, 'square', 0.085, 0.5);
   }
 };
 
@@ -632,6 +660,9 @@ var G = {
   flashT: 0,
   boss: null,
   bossNext: BOSS_FIRST,
+  king: null,
+  kingMilestone: KING_STEP,
+  leader: null,
   mission: null,
   missionIdx: 0,
   missionLock: 0,
@@ -729,7 +760,12 @@ function nearestNode(x,y,skipW,maxR){
    6. worm factory
    ================================================================== */
 /* body thickness grows with eaten length: +20px cap, and the first few orbs already fatten the worm */
-function segRadius(len){ return 10.6 + Math.min(20, Math.pow(Math.max(0, len - 12), 0.62) * 0.62); }
+function segRadius(len){
+  var r = 10.6 + Math.min(20, Math.pow(Math.max(0, len - 12), 0.62) * 0.62);
+  /* v3: 300을 넘어도 조금씩 더 굵어져 4자리 길이가 덩치로 보인다 */
+  if(len > 300) r += Math.min(4.2, (len - 300) * 0.007);
+  return r;
+}
 
 function makeWorm(opt){
   var w = {
@@ -740,7 +776,8 @@ function makeWorm(opt){
     boosting: false, wantBoost: false, kills: 0, thinkT: 0,
     target: null, blink: rnd(1.5,4.5), spawnT: G.time, dropT: 0,
     magnetT: 0, hyperT: 0, invT: 0, feverT: 0, shield: 0,
-    isBoss: !!opt.isBoss, bossT: 0,
+    boltT: 0, portalCd: 0,
+    isBoss: !!opt.isBoss, isKing: !!opt.isKing, bossT: 0,
     wob: rnd(0,TAU)
   };
   w.aimA = w.ang;
@@ -820,7 +857,7 @@ function spawnPower(forced){
   var type = forced;
   if(!type){
     var r = Math.random();
-    type = r < 0.34 ? 'magnet' : (r < 0.62 ? 'hyper' : (r < 0.84 ? 'shield' : 'fever'));
+    type = r < 0.30 ? 'magnet' : (r < 0.56 ? 'bolt' : (r < 0.74 ? 'hyper' : (r < 0.89 ? 'shield' : 'fever')));
   }
   G.pows.push({ x:p.x, y:p.y, type:type, life: 26, age: 0, ph: rnd(0,TAU) });
 }
@@ -1140,6 +1177,9 @@ function resetArena(){
   G.eaten = 0;
   G.boss = null;
   G.bossNext = BOSS_FIRST;
+  G.king = null;
+  G.kingMilestone = KING_STEP;
+  G.leader = null;
   G.mission = null;
   G.missionIdx = 0;
   G.missionLock = 0;
@@ -1151,6 +1191,8 @@ function resetArena(){
   for(var i=0;i<AI_COUNT;i++) addAI(i===0);
   for(var p=0;p<2;p++) spawnPower();
   spawnPower('shield');
+  spawnPower('magnet');   /* v3: 자석·전격은 초반에 한 번씩 확실히 보이게 */
+  spawnPower('bolt');
   buildGrid();
 }
 
@@ -1252,7 +1294,9 @@ function killPlayer(cause){
   elFlash.classList.remove('kill'); elFlash.classList.add('hit');
   sfx.death();
   setTimeout(function(){ elFlash.classList.remove('hit'); }, 500);
-  setTimeout(showOver, 900);
+  /* v3: 900ms 뒤 결과 창 — 그 사이 다시 시작했으면 띄우지 않는다 */
+  var deadW = w;
+  setTimeout(function(){ if(G.player === deadW) showOver(); }, 900);
 }
 
 function killWorm(w, by){
@@ -1260,7 +1304,9 @@ function killWorm(w, by){
   w.alive = false;
   var byPlayer = !!(by && by.isPlayer);
   explode(w, by);
-  if(w.isBoss){
+  if(w.isKing){
+    G.king = null;
+  } else if(w.isBoss){
     G.boss = null;
     G.bossNext = G.time + BOSS_EVERY;
   }
@@ -1297,7 +1343,19 @@ function onPlayerKill(w){
   shockWave(w.x, w.y, wcol, w.isBoss ? 760 : 430, w.isBoss ? 0.95 : 0.58, w.isBoss ? 17 : 10);
   if(n > 1) shockWave(w.x, w.y, [255,215,120], 300 + n*110, 0.5, 6);
 
-  if(w.isBoss){
+  if(w.isKing){
+    showBanner('☠️ KING DOWN! 골드 폭발 · 즉시 피버');
+    sfx.bossdown();
+    G.cam.shake = 34;
+    G.score += cfg.scoreBoss * 2;
+    addFloat(w.x, w.y - 56, 'KING RUSH', [255,240,160], 26);
+    if(G.player && G.player.alive){
+      G.player.feverT = cfg.feverTime + 3;
+      G.player.magnetT = Math.max(G.player.magnetT, cfg.magnetTime);
+    }
+    G.flashT = Math.max(G.flashT, 0.32);
+    missionTick('boss', 1);
+  } else if(w.isBoss){
     showBanner('👑 BOSS DOWN  +' + cfg.scoreBoss);
     sfx.bossdown();
     G.cam.shake = 30;
@@ -1324,9 +1382,10 @@ function explode(w, by){
     G.orbs.push(o);
     if(G.orbs.length > 1000){ G.orbs.shift(); }
   }
-  /* boss: a thick ring of gold orbs on top of the normal drop */
+  /* boss: a thick ring of gold orbs on top of the normal drop (king doubles it) */
   if(w.isBoss){
-    for(var g=0; g<36; g++){
+    var goldN = w.isKing ? 72 : 36;
+    for(var g=0; g<goldN; g++){
       var ga = rnd(0,TAU), gr = Math.random()*Math.max(w.r*4.4, 70);
       var go = makeOrb(w.x+Math.cos(ga)*gr, w.y+Math.sin(ga)*gr, { big:true, v: 3.2, hue: 45, gold:true, r: rnd(8,12.5) });
       go.vx = Math.cos(ga)*rnd(70,240);
@@ -1336,7 +1395,7 @@ function explode(w, by){
   }
   burst(w.x, w.y, col, 46, 420, { size:1.5, life:1.4 });
   burst(w.x, w.y, [255,240,190], 22, 260, { size:1.1, life:1.0 });
-  addFloat(w.x, w.y, w.isBoss ? 'BOSS BOOM!' : 'BOOM!', w.isBoss ? [255,225,120] : [255,180,120], 26);
+  addFloat(w.x, w.y, w.isKing ? 'KING BOOM!' : (w.isBoss ? 'BOSS BOOM!' : 'BOOM!'), w.isBoss ? [255,225,120] : [255,180,120], 26);
 }
 
 function showNote(txt, combo){
@@ -1353,8 +1412,8 @@ function showNote(txt, combo){
 function headRadius(w){ return w.r*1.12; }
 
 function reconcileNodes(w){
-  var want = Math.max(6, Math.round(w.len));
-  if(want > MAX_LEN) want = MAX_LEN;
+  /* v3: 점수(길이)는 9,999까지지만 실제 꼬리 노드는 DRAW_CAP까지만 쓴다 */
+  var want = Math.max(6, Math.min(DRAW_CAP, Math.round(w.len)));
   while(w.nodes.length < want){
     var last = w.nodes[w.nodes.length-1];
     w.nodes.push({ x:last.x, y:last.y, _w:w });
@@ -1368,10 +1427,11 @@ function moveWorm(w, dt, hyper){
   var lenFactor = 1 - Math.min(0.16, w.len*0.00055);
   var sp = cfg.baseSpeed * lenFactor;
   if(w.hyperT > 0) sp *= cfg.hyperMul;
+  else if(w.boltT > 0) sp *= cfg.boltMul;
   else if(w.boosting) sp *= cfg.boostMul;
   if(w.feverT > 0) sp *= cfg.feverMul;
   if(w.isBoss) sp *= 0.86;
-  var turn = w.boosting || w.hyperT > 0 ? cfg.boostTurn : cfg.turn;
+  var turn = (w.boosting || w.hyperT > 0 || w.boltT > 0) ? cfg.boostTurn : cfg.turn;
 
   var d = angDiff(w.aimA, w.ang);
   var step = turn*dt;
@@ -1397,6 +1457,8 @@ function moveWorm(w, dt, hyper){
     prev = n;
   }
 
+  // v3: 보스 등장 보호 시간은 플레이어가 아니면 여기서 깎는다
+  if(!w.isPlayer && w.invT > 0){ w.invT -= dt; if(w.invT < 0) w.invT = 0; }
   // boost drain / hyper timer
   if(w.hyperT > 0){
     w.hyperT -= dt;
@@ -1426,9 +1488,13 @@ function moveWorm(w, dt, hyper){
   w.r = segRadius(w.len);
 
   // nose sparkle
-  if(w.boosting || w.hyperT > 0){
-    var col = w.hyperT > 0 ? hueRgb((G.time*420 + w.phase*60)%360, 1, 0.66) : mix(w.c1, [255,255,255], 0.35);
+  if(w.boosting || w.hyperT > 0 || w.boltT > 0){
+    var col = w.boltT > 0 ? [196,255,140]
+      : (w.hyperT > 0 ? hueRgb((G.time*420 + w.phase*60)%360, 1, 0.66) : mix(w.c1, [255,255,255], 0.35));
     trailPuff(w.x - Math.cos(w.ang)*w.r, w.y - Math.sin(w.ang)*w.r, col);
+    if(w.boltT > 0){
+      trailPuff(w.x - Math.cos(w.ang)*w.r*2.4 + rnd(-6,6), w.y - Math.sin(w.ang)*w.r*2.4 + rnd(-6,6), [232,255,178]);
+    }
   }
 }
 
@@ -1440,7 +1506,7 @@ function endHyper(w){
 
 function playerBoostState(w){
   var want = input.boostTouch || input.boostMouse || input.boostKey || (input.stickOn && input.stickMag > 74);
-  if(w.hyperT > 0) return true;
+  if(w.hyperT > 0 || w.boltT > 0) return true;
   return !!(want && w.len > BOOST_MIN_LEN);
 }
 
@@ -1464,6 +1530,10 @@ function updatePlayer(dt){
   if(w.magnetT > 0){ w.magnetT -= dt; if(w.magnetT < 0) w.magnetT = 0; }
   if(w.feverT > 0){ w.feverT -= dt; if(w.feverT < 0) w.feverT = 0; }
   if(w.invT > 0){ w.invT -= dt; if(w.invT < 0) w.invT = 0; }
+  if(w.boltT > 0){
+    w.boltT -= dt;
+    if(w.boltT <= 0){ w.boltT = 0; addFloat(w.x, w.y-24, '전격 종료', [200,255,170], 15); }
+  }
   // until the player actually takes control the worm stays protected
   if(!G.hasInput && w.invT < 0.6) w.invT = 0.6;
 
@@ -1579,7 +1649,9 @@ function eatCheck(){
         G.orbs[i] = G.orbs[G.orbs.length-1];
         G.orbs.pop();
         var gain = (f.big ? f.v*cfg.bigGain : f.v) * cfg.growOrb;
-        if(!w.isPlayer && w.len + gain > AI_LEN_CAP){ gain = Math.max(0, AI_LEN_CAP - w.len); }
+        /* v3: 보스는 등장 크기 근처에 머문다 (420까지 자라면 아레나를 다 덮는다) */
+        var cap = w.isPlayer ? MAX_LEN : (w.isBoss ? (w.isKing ? 235 : 135) : AI_LEN_CAP);
+        if(w.len + gain > cap){ gain = Math.max(0, cap - w.len); }
         w.len = Math.min(MAX_LEN, w.len + gain);
         w.r = segRadius(w.len);
         if(w.isPlayer){
@@ -1610,7 +1682,7 @@ function eatCheck(){
 function magnetPull(dt){
   var w = G.player;
   if(!w || !w.alive || !(w.magnetT > 0)) return;
-  var pullR = w.feverT > 0 ? 360 : 300, sp = 520;
+  var pullR = w.feverT > 0 ? 560 : 460, sp = 700;   /* v3: 훨씬 넓은 반경으로 끌어당긴다 */
   for(var i=0;i<G.orbs.length;i++){
     var f = G.orbs[i];
     var dx = w.x - f.x, dy = w.y - f.y;
@@ -1637,15 +1709,26 @@ function powerCheck(){
 }
 function powColor(type){
   if(type === 'magnet') return [90,220,255];
+  if(type === 'bolt') return [186,255,120];
   if(type === 'hyper') return [255,190,80];
   if(type === 'shield') return [130,255,215];
   return [255,140,70];
 }
 function applyPower(w, p){
   if(p.type === 'magnet'){
-    w.magnetT = 5;
-    addFloat(w.x, w.y-26, '🧲 자석!', [120,235,255], 20);
+    w.magnetT = cfg.magnetTime;
+    addFloat(w.x, w.y-26, '🧲 자석 ' + cfg.magnetTime + '초!', [120,235,255], 20);
+    showBanner('🧲 MAGNET! 구슬이 머리로 빨려옵니다');
+    shockWave(w.x, w.y, [110,225,255], 460, 0.55, 9);
     sfx.power();
+  } else if(p.type === 'bolt'){
+    w.boltT = cfg.boltTime;
+    w.boosting = false;
+    addFloat(w.x, w.y-26, '⚡ 전격 돌진 ' + cfg.boltTime + '초!', [200,255,150], 21);
+    showBanner('⚡ 전격 무적 돌진! 몸통에 박아 상대를 처치');
+    shockWave(w.x, w.y, [190,255,120], 520, 0.62, 12);
+    sfx.bolt();
+    G.flashT = Math.max(G.flashT, 0.2);
   } else if(p.type === 'hyper'){
     w.hyperT = 4;
     w.boosting = false;
@@ -1673,13 +1756,14 @@ function collideCheck(){
     var w = G.worms[i];
     if(!w.alive) continue;
     var hr = headRadius(w);
-    // spawn shield (player only)
-    if(w.isPlayer && w.invT > 0) continue;
+    // spawn shield / warp grace / boss spawn grace
+    if(w.invT > 0) continue;
     // body hit
     var nr = nearestNode(w.x, w.y, w, 300);
     if(nr.n && nr.d < hr*0.5){
       if(w.isPlayer){
-        if(w.shield > 0) useShield(w, nr.n);
+        if(w.boltT > 0) ramKill(w, nr.n._w);          /* v3: 전격 돌진은 몸통을 뚫고 상대를 처치 */
+        else if(w.shield > 0) useShield(w, nr.n);
         else killPlayer('ai');
       } else killWorm(w, nr.n._w);
       continue;
@@ -1688,12 +1772,37 @@ function collideCheck(){
     var rad = hypot(w.x, w.y);
     if(rad > ARENA_R - w.r*0.55){
       if(w.isPlayer){
-        if(w.shield > 0) useShield(w, null);
+        if(w.boltT > 0) bounceWall(w);                /* v3: 돌진 중엔 벽에 튀겨 나온다 */
+        else if(w.shield > 0) useShield(w, null);
         else killPlayer('wall');
       } else killWorm(w, null);
       continue;
     }
   }
+}
+
+/* v3: 번개 돌진 — 다른 지렁이 몸통을 들이받아 처치 */
+function ramKill(w, target){
+  if(!target || target === w || !target.alive) return;
+  killWorm(target, w);
+  shockWave(w.x, w.y, [200,255,140], 340, 0.45, 9);
+  burst(w.x, w.y, [220,255,170], 20, 320, { size:1.05, life:0.9 });
+  G.cam.shake = Math.max(G.cam.shake, 12);
+  G.flashT = Math.max(G.flashT, 0.16);
+  sfx.bolt();
+}
+
+/* v3: 돌진 중 벽 총돌 → 죽지 않고 안쪽으로 튕긴다 */
+function bounceWall(w){
+  var d = Math.max(1, hypot(w.x, w.y));
+  var nx = w.x/d, ny = w.y/d;
+  var rr = ARENA_R - w.r*1.8;
+  w.x = nx*rr; w.y = ny*rr;
+  if(w.nodes[0]){ w.nodes[0].x = w.x; w.nodes[0].y = w.y; }
+  w.ang = Math.atan2(-ny, -nx) + rnd(-0.3, 0.3);
+  w.aimA = w.ang;
+  shockWave(w.x, w.y, [190,255,130], 260, 0.4, 8);
+  G.cam.shake = Math.max(G.cam.shake, 8);
 }
 
 /* Shield powerup: eats one lethal hit, nudges the player clear, then a short grace */
@@ -1761,6 +1870,53 @@ function updatePowerups(dt){
   }
 }
 
+/* ==================================================================
+   13b. v3: 워프 포탈
+   ================================================================== */
+function updatePortals(dt){
+  for(var i=0;i<G.worms.length;i++){
+    var w = G.worms[i];
+    if(!w.alive) continue;
+    if(w.portalCd > 0){ w.portalCd -= dt; if(w.portalCd < 0) w.portalCd = 0; continue; }
+    for(var k=0;k<PORTALS.length;k++){
+      var p = PORTALS[k];
+      var dx = w.x - p.x, dy = w.y - p.y;
+      var rr = PORTAL_R*0.78 + headRadius(w);
+      if(dx*dx + dy*dy < rr*rr){ warpWorm(w, 1-k); break; }
+    }
+  }
+}
+
+function warpWorm(w, destIdx){
+  var dest = PORTALS[destIdx % PORTALS.length];
+  var baseAng = Math.atan2(dest.y, dest.x);
+  var baseR = Math.min(ARENA_R - w.r*2.2, hypot(dest.x, dest.y));
+  w.x = Math.cos(baseAng)*baseR;
+  w.y = Math.sin(baseAng)*baseR;
+  if(w.nodes[0]){ w.nodes[0].x = w.x; w.nodes[0].y = w.y; }
+  /* 꼬리는 아레나 안쪽으로 감아 붙인다 (벽 밖으로 튀어나가지 않게) */
+  var sp = Math.max(6, w.r*NODE_RATIO);
+  var ang = baseAng, rr = baseR;
+  for(var i=1;i<w.nodes.length;i++){
+    ang += sp / Math.max(120, rr);
+    rr = Math.max(ARENA_R*0.22, rr - sp*0.35);
+    w.nodes[i].x = Math.cos(ang)*rr;
+    w.nodes[i].y = Math.sin(ang)*rr;
+  }
+  w.ang = ang + Math.PI*0.5;   /* 코일을 이어가는 접선 방향으로 머리를 둔다 */
+  w.aimA = w.ang;
+  w.portalCd = PORTAL_CD;
+  if(w.isPlayer){
+    w.invT = Math.max(w.invT, PORTAL_INV);
+    addFloat(w.x, w.y-30, '🌀 워프!', [160,240,255], 18);
+    G.cam.shake = Math.max(G.cam.shake, 9);
+    G.flashT = Math.max(G.flashT, 0.16);
+    sfx.warp();
+  }
+  shockWave(dest.x, dest.y, [130,235,255], 300, 0.5, 9);
+  burst(dest.x, dest.y, [170,240,255], 20, 300, { size:1.0, life:0.8 });
+}
+
 function countAi(){
   var n = 0;
   for(var i=0;i<G.worms.length;i++){ var w = G.worms[i]; if(w.alive && !w.isPlayer && !w.isBoss) n++; }
@@ -1776,6 +1932,7 @@ function spawnBoss(){
   });
   w.isBoss = true;
   w.bossT = BOSS_LIFE;
+  w.invT = 1.6;
   w.thinkT = 0;
   w.aiAggro = 0.55;
   G.boss = w;
@@ -1804,6 +1961,49 @@ function updateBoss(dt){
     return;
   }
   if(!b && G.phase === 'play' && G.time >= G.bossNext) spawnBoss();
+}
+
+/* ---------------- v3: ☠️ 킹 보스 (플레이어 길이 500 단위) ---------------- */
+function spawnKing(){
+  var spot = freeSpot(640);
+  var w = makeWorm({
+    x: spot.x, y: spot.y, ang: rnd(0,TAU),
+    len: rnd(190, 220), c1:[255,64,110], c2:[255,196,236], name: '킹 보스'
+  });
+  w.isBoss = true;
+  w.isKing = true;
+  w.bossT = BOSS_LIFE*1.25;
+  w.invT = 2.2;          /* v3: 등장 직후 몸싸움 즉사 방지 */
+  w.thinkT = 0;
+  G.king = w;
+  G.worms.push(w);
+  showBanner('☠️ 킹 보스 출현! 처치하면 골드 폭발 + 즉시 피버');
+  sfx.king();
+  G.cam.shake = 24;
+  G.flashT = Math.max(G.flashT, 0.26);
+  shockWave(w.x, w.y, [255,70,120], 780, 1.0, 18);
+  shockWave(w.x, w.y, [255,200,240], 460, 0.75, 9);
+}
+
+function updateKing(dt){
+  var k = G.king;
+  if(k){
+    if(!k.alive){ G.king = null; return; }
+    k.bossT -= dt;
+    if(k.bossT <= 0){
+      k.alive = false;
+      burst(k.x, k.y, [255,110,150], 40, 360, { size:1.4 });
+      shockWave(k.x, k.y, [255,90,140], 540, 0.75, 12);
+      showBanner('킹 보스가 아레나를 떠났습니다');
+      G.king = null;
+    }
+    return;
+  }
+  var p = G.player;
+  if(G.phase === 'play' && p && p.alive && p.len >= G.kingMilestone){
+    G.kingMilestone += KING_STEP;
+    spawnKing();
+  }
 }
 
 function updateRespawns(dt){
@@ -1852,11 +2052,13 @@ function updateWorld(dt){
   eatCheck();
   magnetPull(dt);
   powerCheck();
+  updatePortals(dt);
   collideCheck();
   updateParticles(dt);
   updatePowerups(dt);
   updateRespawns(dt);
   updateBoss(dt);
+  updateKing(dt);
   updateMission(dt);
 
   if(G.comboT > 0){
@@ -2129,6 +2331,26 @@ function drawPowIcon(cx, cy, type, t, scale){
     ctx.beginPath();
     ctx.moveTo(cx-5*s, cy-1*s); ctx.lineTo(cx-1*s, cy+4*s); ctx.lineTo(cx+6*s, cy-5*s);
     ctx.stroke();
+  } else if(type === 'bolt'){
+    var cb = [186,255,120];
+    ctx.strokeStyle = rgba(cb, 0.75);
+    ctx.lineWidth = 2*s;
+    ctx.setLineDash([4*s, 5*s]);
+    ctx.beginPath(); ctx.arc(cx, cy, 17*s, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = rgba(cb, 0.98);
+    ctx.beginPath();
+    ctx.moveTo(cx+4*s, cy-16*s);
+    ctx.lineTo(cx-10*s, cy+1*s);
+    ctx.lineTo(cx-1*s, cy+1*s);
+    ctx.lineTo(cx-6*s, cy+16*s);
+    ctx.lineTo(cx+11*s, cy-4*s);
+    ctx.lineTo(cx+1*s, cy-4*s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,230,0.9)';
+    ctx.lineWidth = 1.6*s;
+    ctx.stroke();
   } else {
     var cf = [255,150,60];
     ctx.fillStyle = rgba(cf, 0.96);
@@ -2172,6 +2394,37 @@ function drawPows(t){
     ctx.beginPath(); ctx.arc(0,0,24,0,TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
     drawPowIcon(0, 0, p.type, t, 1);
+    ctx.restore();
+  }
+}
+
+/* v3: 네온 워프 게이트 */
+function drawPortals(t){
+  for(var i=0;i<PORTALS.length;i++){
+    var p = PORTALS[i];
+    if(p.x < view.x0 - PORTAL_R*2.2 || p.x > view.x1 + PORTAL_R*2.2 || p.y < view.y0 - PORTAL_R*2.2 || p.y > view.y1 + PORTAL_R*2.2) continue;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.globalCompositeOperation = 'lighter';
+    drawGlow([90,215,255], 0, 0, PORTAL_R*4.4, 0.3);
+    ctx.fillStyle = 'rgba(26,90,140,0.30)';
+    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R*0.88, 0, TAU); ctx.fill();
+    ctx.rotate(t*0.85*(i === 0 ? 1 : -1));
+    ctx.strokeStyle = 'rgba(150,240,255,0.88)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([18, 14]);
+    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(90,200,255,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R*0.68, 0, TAU); ctx.stroke();
+    ctx.rotate(-t*1.7*(i === 0 ? 1 : -1));
+    ctx.strokeStyle = 'rgba(215,255,255,0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, PORTAL_R*0.4, 0, Math.PI*1.25);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
   }
 }
@@ -2279,6 +2532,39 @@ function drawWorm(w, t, isLeader){
     ctx.beginPath(); ctx.arc(w.x, w.y, headRadius(w)*2.5, 0, TAU); ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
+  /* v3: 번개 무적 돌진 — 전격 아우라 */
+  if(w.boltT > 0){
+    var bhr = headRadius(w);
+    ctx.globalCompositeOperation = 'lighter';
+    drawGlow([190,255,120], w.x, w.y, bhr*9, 0.2 + 0.07*Math.sin(t*22));
+    ctx.strokeStyle = 'rgba(212,255,152,' + (0.55 + 0.3*Math.sin(t*24)).toFixed(3) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    for(var bk=0; bk<5; bk++){
+      var ba = t*7 + bk*1.2566;
+      var bx1 = w.x + Math.cos(ba)*bhr*1.5;
+      var by1 = w.y + Math.sin(ba)*bhr*1.5;
+      var bx2 = w.x + Math.cos(ba+0.5)*bhr*2.6;
+      var by2 = w.y + Math.sin(ba+0.5)*bhr*2.6;
+      var bmx = (bx1+bx2)*0.5 + Math.cos(ba+2.2)*bhr*0.6;
+      var bmy = (by1+by2)*0.5 + Math.sin(ba+2.2)*bhr*0.6;
+      ctx.beginPath(); ctx.moveTo(bx1, by1); ctx.lineTo(bmx, bmy); ctx.lineTo(bx2, by2); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* v3: 자석 링 이펙트 */
+  if(w.magnetT > 0){
+    var mhr = headRadius(w);
+    var mk = 0.5 + 0.5*Math.sin(t*5 + w.phase);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(110,225,255,' + (0.16 + 0.13*mk).toFixed(3) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([14, 16]);
+    ctx.beginPath(); ctx.arc(w.x, w.y, mhr*(4.2 + mk*1.4), 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w.x, w.y, mhr*(2.7 + mk*0.7), 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalCompositeOperation = 'source-over';
+  }
 }
 
 function drawHead(w, t, isLeader, body){
@@ -2327,7 +2613,7 @@ function drawHead(w, t, isLeader, body){
     }
   }
 
-  // crown for leader (and always for the golden boss)
+  // crown for leader (and always for the golden / king boss)
   if(isLeader || w.isBoss){
     var bob = Math.sin(t*2.4)*hr*0.14;
     var cy3 = w.y - hr*1.75 + bob;
@@ -2335,7 +2621,7 @@ function drawHead(w, t, isLeader, body){
     ctx.translate(w.x, cy3);
     ctx.rotate(Math.sin(t*1.2)*0.08);
     ctx.globalCompositeOperation = 'lighter';
-    drawGlow([255,205,80], 0, 4, hr*6, 0.8);
+    drawGlow(w.isKing ? [255,80,130] : [255,205,80], 0, 4, hr*6, 0.8);
     ctx.globalCompositeOperation = 'source-over';
     var cw = hr*1.45, ch = hr*1.15;
     ctx.beginPath();
@@ -2347,9 +2633,9 @@ function drawHead(w, t, isLeader, body){
     ctx.lineTo(cw, -ch*0.32);
     ctx.lineTo(cw, ch*0.42);
     ctx.closePath();
-    ctx.fillStyle = '#ffcf3c';
+    ctx.fillStyle = w.isKing ? '#ff3f6e' : '#ffcf3c';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,250,210,0.95)';
+    ctx.strokeStyle = w.isKing ? 'rgba(255,225,240,0.95)' : 'rgba(255,250,210,0.95)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
     // gems
@@ -2358,6 +2644,13 @@ function drawHead(w, t, isLeader, body){
     ctx.fillStyle = '#ff5d8f';
     ctx.beginPath(); ctx.arc(-cw*0.62, ch*0.2, hr*0.09, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(cw*0.62, ch*0.2, hr*0.09, 0, TAU); ctx.fill();
+    if(w.isKing){
+      ctx.font = '900 ' + (hr*1.05).toFixed(1) + 'px -apple-system,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255,240,248,0.95)';
+      ctx.fillText('☠', 0, -ch*1.05);
+    }
     ctx.restore();
   }
 
@@ -2467,7 +2760,7 @@ function drawMinimap(){
   var leader = null;
   for(var m=0;m<G.worms.length;m++){
     var ww = G.worms[m];
-    if(!ww.alive) continue;
+    if(!ww.alive || ww.isBoss) continue;
     if(!leader || ww.len > leader.len) leader = ww;
   }
   for(var n=0;n<G.worms.length;n++){
@@ -2512,6 +2805,60 @@ function drawMinimap(){
     mctx.moveTo(bx, by-4.4); mctx.lineTo(bx+4.4, by); mctx.lineTo(bx, by+4.4); mctx.lineTo(bx-4.4, by);
     mctx.closePath(); mctx.fill(); mctx.stroke();
   }
+  // v3: king boss marker
+  var kg = G.king;
+  if(kg && kg.alive){
+    var kx = cx + kg.x*k, ky = cy + kg.y*k;
+    mctx.fillStyle = '#ff4f7e';
+    mctx.strokeStyle = 'rgba(60,0,20,0.9)';
+    mctx.lineWidth = 1;
+    mctx.beginPath();
+    mctx.moveTo(kx, ky-5.2); mctx.lineTo(kx+5.2, ky); mctx.lineTo(kx, ky+5.2); mctx.lineTo(kx-5.2, ky);
+    mctx.closePath(); mctx.fill(); mctx.stroke();
+  }
+  // v3: warp gate markers
+  for(var pi=0; pi<PORTALS.length; pi++){
+    mctx.strokeStyle = 'rgba(150,240,255,0.85)';
+    mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.arc(cx+PORTALS[pi].x*k, cy+PORTALS[pi].y*k, 2.6, 0, TAU); mctx.stroke();
+  }
+}
+
+/* v3: 1등이 화면 바깥에 있으면 가장자리에 방향 표시 */
+function drawLeaderPointer(t){
+  var L = G.leader;
+  if(!L || !L.alive || !G.player || !G.player.alive) return;
+  var sc = G.cam.scale;
+  var sx = W/2 + (L.x - G.cam.x)*sc;
+  var sy = H/2 + (L.y - G.cam.y)*sc;
+  var m = 58;
+  if(sx > m && sx < W - m && sy > m && sy < H - m) return;
+  var cx2 = W/2, cy2 = H/2;
+  var a = Math.atan2(sy - cy2, sx - cx2);
+  var rx = (W/2 - m) / Math.max(0.0001, Math.abs(Math.cos(a)));
+  var ry = (H/2 - m) / Math.max(0.0001, Math.abs(Math.sin(a)));
+  var rr = Math.min(rx, ry);
+  var px = cx2 + Math.cos(a)*rr, py = cy2 + Math.sin(a)*rr;
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.globalCompositeOperation = 'lighter';
+  drawGlow([255,205,90], 0, 0, 92, 0.5);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = 'rgba(10,24,42,0.84)';
+  ctx.strokeStyle = 'rgba(255,214,110,0.92)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.font = '900 17px -apple-system,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffe6a8';
+  ctx.fillText('👑', 0, 1);
+  ctx.rotate(a);
+  ctx.fillStyle = 'rgba(255,214,110,0.95)';
+  ctx.beginPath();
+  ctx.moveTo(35, 0); ctx.lineTo(23, -8); ctx.lineTo(23, 8);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 
 function render(t){
@@ -2539,16 +2886,18 @@ function render(t){
   ctx.translate(-cam.x, -cam.y);
 
   drawArenaFloor(t);
+  drawPortals(t);
   drawOrbs(t);
   drawPows(t);
 
-  // find leader
+  // find leader (보스는 제외 — 왕관은 가장 긴 일반 지렁이 머리 위에)
   var leader = null;
   for(var i=0;i<G.worms.length;i++){
     var w = G.worms[i];
-    if(!w.alive) continue;
+    if(!w.alive || w.isBoss) continue;
     if(!leader || w.len > leader.len) leader = w;
   }
+  G.leader = leader;
   // draw smaller first so player stands out
   var order = [];
   for(var j=0;j<G.worms.length;j++) if(G.worms[j].alive) order.push(G.worms[j]);
@@ -2567,6 +2916,7 @@ function render(t){
   ctx.restore();
 
   drawVignette();
+  drawLeaderPointer(t);
 
   // wall danger warning
   if(G.player && G.player.alive){
@@ -2629,10 +2979,13 @@ function updateHud(force){
 
     var html = '';
     if(p.magnetT > 0){
-      html += '<div class="buff"><span>🧲 자석</span><span class="bar"><i style="transform:scaleX('+(p.magnetT/5).toFixed(2)+')"></i></span><span>'+p.magnetT.toFixed(1)+'s</span></div>';
+      html += '<div class="buff"><span>🧲 자석</span><span class="bar"><i style="transform:scaleX('+(p.magnetT/cfg.magnetTime).toFixed(2)+')"></i></span><span>'+p.magnetT.toFixed(1)+'s</span></div>';
+    }
+    if(p.boltT > 0){
+      html += '<div class="buff bolt"><span>⚡ 전격</span><span class="bar"><i style="transform:scaleX('+(p.boltT/cfg.boltTime).toFixed(2)+')"></i></span><span>'+p.boltT.toFixed(1)+'s</span></div>';
     }
     if(p.hyperT > 0){
-      html += '<div class="buff hyper"><span>⚡ 하이퍼</span><span class="bar"><i style="transform:scaleX('+(p.hyperT/4).toFixed(2)+')"></i></span><span>'+p.hyperT.toFixed(1)+'s</span></div>';
+      html += '<div class="buff hyper"><span>🚀 하이퍼</span><span class="bar"><i style="transform:scaleX('+(p.hyperT/4).toFixed(2)+')"></i></span><span>'+p.hyperT.toFixed(1)+'s</span></div>';
     }
     if(p.feverT > 0){
       html += '<div class="buff fever"><span>🔥 피버</span><span class="bar"><i style="transform:scaleX('+(p.feverT/cfg.feverTime).toFixed(2)+')"></i></span><span>'+p.feverT.toFixed(1)+'s</span></div>';
@@ -2816,10 +3169,12 @@ function boot(){
 
 /* debug handle (harmless in production) */
 window.UJSLITHER = {
-  G: G, cfg: cfg, SKINS: SKINS, ARENA_R: ARENA_R, MISSIONS: MISSIONS,
+  G: G, cfg: cfg, SKINS: SKINS, ARENA_R: ARENA_R, MISSIONS: MISSIONS, PORTALS: PORTALS,
+  MAX_LEN: MAX_LEN, DRAW_CAP: DRAW_CAP, KING_STEP: KING_STEP,
   start: startGame, reset: resetArena, makeWorm: makeWorm, addAI: addAI,
   spawnPlayer: spawnPlayer, killWorm: killWorm, killPlayer: killPlayer,
-  spawnBoss: spawnBoss, applyPower: applyPower, useShield: useShield,
+  spawnBoss: spawnBoss, spawnKing: spawnKing, applyPower: applyPower, useShield: useShield,
+  warp: warpWorm, updatePortals: updatePortals, ramKill: ramKill, bounceWall: bounceWall,
   setMission: setMission, missionTick: missionTick, addScore: addScore,
   shockWave: shockWave, spawnPower: spawnPower, powerCheck: powerCheck,
   audioInit: audioInit, sfx: sfx,
