@@ -272,7 +272,7 @@
   <div id="menu" class="overlay">
     <div class="card">
       <div class="logo"><span class="em">🐍</span> 네온 지렁이 키우기</div>
-      <div class="sub">빛 구슬을 먹고 <b>몸을 키워</b> AI 지렁이 앞을 가로막아 잡으세요.<br><b>🧲 자석</b>·<b>⚡ 전격 돌진</b>·<b>🌀 워프</b>로 뒤집고, <b>길이 500마다 ☠️ 킹 보스</b>가 나타납니다.</div>
+      <div class="sub">빛 구슬을 먹고 <b>몸을 키워</b> AI 지렁이 앞을 가로막아 잡으세요.<br><b>🧲 자석</b>·<b>⚡ 전격 돌진</b>로 뒤집고, <b>길이 500마다 ☠️ 킹 보스</b>가 나타납니다.</div>
       <div class="skinlab">NEON SKIN</div>
       <div id="skins"></div>
       <button id="startBtn" class="btn">▶ 아레나 입장</button>
@@ -363,12 +363,6 @@ var AI_COLORS = [
 var AI_NAMES = ['네온테일','바이퍼','글로우','픽셀','사이렌','제로','루멘','코브라','하이드라','오로라','미라주','톡식','스텔라','노바','레이저'];
 
 var ARENA_R = 1380;
-/* v3: 한 쌍의 네온 워프 게이트 (서로 반대편) */
-var PORTAL_R = 64, PORTAL_CD = 3, PORTAL_INV = 1;
-var PORTALS = [
-  { x: -ARENA_R*0.47, y: -ARENA_R*0.30 },
-  { x:  ARENA_R*0.47, y:  ARENA_R*0.30 }
-];
 var NODE_RATIO = 0.62;
 var BOOST_MIN_LEN = 15;
 var AI_COUNT = 12;
@@ -532,11 +526,6 @@ var sfx = {
     noiseBurst(0.18, 0.15, 5200, 'highpass');
     tone(1400, 320, 0.18, 'square', 0.075);
     tone(2100, 700, 0.14, 'sawtooth', 0.055, 0.03);
-  },
-  warp: function(){
-    tone(180, 1600, 0.26, 'sine', 0.1);
-    tone(900, 120, 0.3, 'triangle', 0.07, 0.05);
-    noiseBurst(0.24, 0.1, 3600, 'highpass');
   },
   king: function(){
     tone(70, 150, 0.8, 'sawtooth', 0.16);
@@ -776,7 +765,7 @@ function makeWorm(opt){
     boosting: false, wantBoost: false, kills: 0, thinkT: 0,
     target: null, blink: rnd(1.5,4.5), spawnT: G.time, dropT: 0,
     magnetT: 0, hyperT: 0, invT: 0, feverT: 0, shield: 0,
-    boltT: 0, portalCd: 0,
+    boltT: 0,
     isBoss: !!opt.isBoss, isKing: !!opt.isKing, bossT: 0,
     wob: rnd(0,TAU)
   };
@@ -1756,7 +1745,7 @@ function collideCheck(){
     var w = G.worms[i];
     if(!w.alive) continue;
     var hr = headRadius(w);
-    // spawn shield / warp grace / boss spawn grace
+    // spawn shield / boss spawn grace
     if(w.invT > 0) continue;
     // body hit
     var nr = nearestNode(w.x, w.y, w, 300);
@@ -1868,53 +1857,6 @@ function updatePowerups(dt){
   if(G.pows.length < 2 && Math.random() < dt*0.42){
     spawnPower();
   }
-}
-
-/* ==================================================================
-   13b. v3: 워프 포탈
-   ================================================================== */
-function updatePortals(dt){
-  for(var i=0;i<G.worms.length;i++){
-    var w = G.worms[i];
-    if(!w.alive) continue;
-    if(w.portalCd > 0){ w.portalCd -= dt; if(w.portalCd < 0) w.portalCd = 0; continue; }
-    for(var k=0;k<PORTALS.length;k++){
-      var p = PORTALS[k];
-      var dx = w.x - p.x, dy = w.y - p.y;
-      var rr = PORTAL_R*0.78 + headRadius(w);
-      if(dx*dx + dy*dy < rr*rr){ warpWorm(w, 1-k); break; }
-    }
-  }
-}
-
-function warpWorm(w, destIdx){
-  var dest = PORTALS[destIdx % PORTALS.length];
-  var baseAng = Math.atan2(dest.y, dest.x);
-  var baseR = Math.min(ARENA_R - w.r*2.2, hypot(dest.x, dest.y));
-  w.x = Math.cos(baseAng)*baseR;
-  w.y = Math.sin(baseAng)*baseR;
-  if(w.nodes[0]){ w.nodes[0].x = w.x; w.nodes[0].y = w.y; }
-  /* 꼬리는 아레나 안쪽으로 감아 붙인다 (벽 밖으로 튀어나가지 않게) */
-  var sp = Math.max(6, w.r*NODE_RATIO);
-  var ang = baseAng, rr = baseR;
-  for(var i=1;i<w.nodes.length;i++){
-    ang += sp / Math.max(120, rr);
-    rr = Math.max(ARENA_R*0.22, rr - sp*0.35);
-    w.nodes[i].x = Math.cos(ang)*rr;
-    w.nodes[i].y = Math.sin(ang)*rr;
-  }
-  w.ang = ang + Math.PI*0.5;   /* 코일을 이어가는 접선 방향으로 머리를 둔다 */
-  w.aimA = w.ang;
-  w.portalCd = PORTAL_CD;
-  if(w.isPlayer){
-    w.invT = Math.max(w.invT, PORTAL_INV);
-    addFloat(w.x, w.y-30, '🌀 워프!', [160,240,255], 18);
-    G.cam.shake = Math.max(G.cam.shake, 9);
-    G.flashT = Math.max(G.flashT, 0.16);
-    sfx.warp();
-  }
-  shockWave(dest.x, dest.y, [130,235,255], 300, 0.5, 9);
-  burst(dest.x, dest.y, [170,240,255], 20, 300, { size:1.0, life:0.8 });
 }
 
 function countAi(){
@@ -2052,7 +1994,6 @@ function updateWorld(dt){
   eatCheck();
   magnetPull(dt);
   powerCheck();
-  updatePortals(dt);
   collideCheck();
   updateParticles(dt);
   updatePowerups(dt);
@@ -2394,37 +2335,6 @@ function drawPows(t){
     ctx.beginPath(); ctx.arc(0,0,24,0,TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
     drawPowIcon(0, 0, p.type, t, 1);
-    ctx.restore();
-  }
-}
-
-/* v3: 네온 워프 게이트 */
-function drawPortals(t){
-  for(var i=0;i<PORTALS.length;i++){
-    var p = PORTALS[i];
-    if(p.x < view.x0 - PORTAL_R*2.2 || p.x > view.x1 + PORTAL_R*2.2 || p.y < view.y0 - PORTAL_R*2.2 || p.y > view.y1 + PORTAL_R*2.2) continue;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.globalCompositeOperation = 'lighter';
-    drawGlow([90,215,255], 0, 0, PORTAL_R*4.4, 0.3);
-    ctx.fillStyle = 'rgba(26,90,140,0.30)';
-    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R*0.88, 0, TAU); ctx.fill();
-    ctx.rotate(t*0.85*(i === 0 ? 1 : -1));
-    ctx.strokeStyle = 'rgba(150,240,255,0.88)';
-    ctx.lineWidth = 4;
-    ctx.setLineDash([18, 14]);
-    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R, 0, TAU); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.strokeStyle = 'rgba(90,200,255,0.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, PORTAL_R*0.68, 0, TAU); ctx.stroke();
-    ctx.rotate(-t*1.7*(i === 0 ? 1 : -1));
-    ctx.strokeStyle = 'rgba(215,255,255,0.75)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, PORTAL_R*0.4, 0, Math.PI*1.25);
-    ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
   }
 }
@@ -2816,12 +2726,6 @@ function drawMinimap(){
     mctx.moveTo(kx, ky-5.2); mctx.lineTo(kx+5.2, ky); mctx.lineTo(kx, ky+5.2); mctx.lineTo(kx-5.2, ky);
     mctx.closePath(); mctx.fill(); mctx.stroke();
   }
-  // v3: warp gate markers
-  for(var pi=0; pi<PORTALS.length; pi++){
-    mctx.strokeStyle = 'rgba(150,240,255,0.85)';
-    mctx.lineWidth = 1;
-    mctx.beginPath(); mctx.arc(cx+PORTALS[pi].x*k, cy+PORTALS[pi].y*k, 2.6, 0, TAU); mctx.stroke();
-  }
 }
 
 /* v3: 1등이 화면 바깥에 있으면 가장자리에 방향 표시 */
@@ -2886,7 +2790,6 @@ function render(t){
   ctx.translate(-cam.x, -cam.y);
 
   drawArenaFloor(t);
-  drawPortals(t);
   drawOrbs(t);
   drawPows(t);
 
@@ -3169,12 +3072,12 @@ function boot(){
 
 /* debug handle (harmless in production) */
 window.UJSLITHER = {
-  G: G, cfg: cfg, SKINS: SKINS, ARENA_R: ARENA_R, MISSIONS: MISSIONS, PORTALS: PORTALS,
+  G: G, cfg: cfg, SKINS: SKINS, ARENA_R: ARENA_R, MISSIONS: MISSIONS,
   MAX_LEN: MAX_LEN, DRAW_CAP: DRAW_CAP, KING_STEP: KING_STEP,
   start: startGame, reset: resetArena, makeWorm: makeWorm, addAI: addAI,
   spawnPlayer: spawnPlayer, killWorm: killWorm, killPlayer: killPlayer,
   spawnBoss: spawnBoss, spawnKing: spawnKing, applyPower: applyPower, useShield: useShield,
-  warp: warpWorm, updatePortals: updatePortals, ramKill: ramKill, bounceWall: bounceWall,
+  ramKill: ramKill, bounceWall: bounceWall,
   setMission: setMission, missionTick: missionTick, addScore: addScore,
   shockWave: shockWave, spawnPower: spawnPower, powerCheck: powerCheck,
   audioInit: audioInit, sfx: sfx,
