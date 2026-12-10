@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>네온 블록</title>
+<link rel="canonical" href="https://skadnrwhd-web.github.io/arcade/games/neon-blocks.html">
+<meta property="og:url" content="https://skadnrwhd-web.github.io/arcade/games/neon-blocks.html">
+<meta name="description" content="떨어지는 블록을 쌓아 줄을 지우는 네온 퍼즐. 레벨이 오를수록 빨라진다.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1020;color:#fff;font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:radial-gradient(circle at 50% 0,#2b2160 0,#0b1020 70%)}
+#top{width:min(94vw,340px);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tl{display:flex;align-items:center;gap:7px;min-width:0}
+h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.02em;background:linear-gradient(90deg,#37e0ff,#8f6bff);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.btn.ic.home{text-decoration:none;display:grid;place-items:center;width:36px;height:34px;padding:0;font-size:16px}
+.sc{display:flex;gap:8px}
+.box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:5px 12px;text-align:center;min-width:60px}
+.box small{display:block;font-size:10px;opacity:.65;letter-spacing:.08em}
+.box b{font-size:19px}
+#bar{width:min(94vw,340px);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;opacity:.9}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 15px;background:rgba(255,255,255,.13);color:#fff;cursor:pointer}
+.btn.main{background:linear-gradient(135deg,#37e0ff,#6d5cff)}
+.btn.ic{padding:5px 10px;font-size:16px;line-height:1.2}
+#mid{display:flex;gap:10px;align-items:flex-start}
+#cvwrap{position:relative}
+canvas{display:block;border-radius:16px;background:#05070f;box-shadow:0 12px 40px rgba(0,0,0,.5);touch-action:none}
+#side{display:flex;flex-direction:column;gap:10px;width:86px}
+#side .box{min-width:0}
+#next{background:#05070f;border-radius:12px}
+#ov{position:absolute;inset:0;border-radius:16px;background:rgba(8,12,30,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;text-align:center;padding:16px}
+#ov.on{display:flex}
+#ov h2{margin:0;font-size:26px}#ov p{margin:0;opacity:.85}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#tip{font-size:12px;opacity:.6;text-align:center;width:min(94vw,340px)}
+#pad{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center}
+#pad .btn{padding:10px 0;font-size:17px}
+@media (min-width:700px){ #pad{display:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"><div class="tl"><a class="btn ic home" href="../index.html" aria-label="UJ ARCADE 홈으로" title="홈">⌂</a><h1>네온 블록</h1></div><div class="sc"><div class="box"><small>점수</small><b id="sc">0</b></div><div class="box"><small>최고</small><b id="bs">0</b></div><button class="btn ic" id="snd" type="button" aria-label="소리 끄기" title="소리">🔊</button><button class="btn ic" id="rk" type="button" aria-label="랭킹" title="랭킹">🏆</button></div></div>
+  <div id="bar"><span>줄을 채워 지우세요</span><span><button class="btn" id="pauseBtn" type="button">일시정지</button> <button class="btn main" id="nw" type="button">새 게임</button></span></div>
+  <div id="mid">
+    <div id="cvwrap"><canvas id="cv" width="240" height="480"></canvas><div id="ov"></div></div>
+    <div id="side">
+      <div class="box"><small>다음</small><canvas id="next" width="86" height="86"></canvas></div>
+      <div class="box"><small>레벨</small><b id="lv">1</b></div>
+      <div class="box"><small>지운 줄</small><b id="ln">0</b></div>
+    </div>
+  </div>
+  <div id="tip">← → 이동 · ↓ 빨리 내리기 · ↑ 회전 · 스페이스 바로 떨어뜨리기</div>
+  <div id="pad">
+    <button class="btn" data-k="left" type="button">◀</button><button class="btn" data-k="rot" type="button">↻</button><button class="btn" data-k="down" type="button">▼</button><button class="btn" data-k="drop" type="button">⤓</button><button class="btn" data-k="pause" type="button">⏸</button>
+  </div>
+</div>
+<script src="../rank.js"></script>
+<script>
+(function(){
+"use strict";
+var COLS=10, ROWS=20, CELL=24;
+var cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+var nx=document.getElementById("next"), nxCtx=nx.getContext("2d");
+function $(id){ return document.getElementById(id); }
+function st(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+var best=+st("neon-blocks-best")||0;
+
+var SHAPES={
+  I:{c:"#37e0ff",m:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]]},
+  O:{c:"#ffd23f",m:[[1,1],[1,1]]},
+  T:{c:"#c084fc",m:[[0,1,0],[1,1,1],[0,0,0]]},
+  S:{c:"#7dff9b",m:[[0,1,1],[1,1,0],[0,0,0]]},
+  Z:{c:"#ff5a5a",m:[[1,1,0],[0,1,1],[0,0,0]]},
+  J:{c:"#60a5fa",m:[[1,0,0],[1,1,1],[0,0,0]]},
+  L:{c:"#fb923c",m:[[0,0,1],[1,1,1],[0,0,0]]}
+};
+var KEYS=Object.keys(SHAPES);
+
+/* ---------- 소리: Web Audio 합성 ---------- */
+var SFX=(function(){
+  var ac=null, on=true;
+  try{ on=localStorage.getItem("arc-sound")!=="0"; }catch(e){}
+  function ctx2(){ if(!on) return null; if(!ac){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; try{ ac=new C(); }catch(e){ return null; } } if(ac.state==="suspended"){ try{ ac.resume(); }catch(e){} } return ac; }
+  function tone(f,dur,type,vol){
+    var c=ctx2(); if(!c) return; var t0=c.currentTime, o=c.createOscillator(), g=c.createGain();
+    o.type=type||"sine"; o.frequency.setValueAtTime(Math.max(30,f),t0);
+    g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol==null?.1:vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+dur+.03);
+  }
+  return {
+    get on(){ return on; },
+    set on(v){ on=!!v; try{ localStorage.setItem("arc-sound",on?"1":"0"); }catch(e){} },
+    move:function(){ tone(300,.05,"square",.04); },
+    rot:function(){ tone(450,.06,"square",.05); },
+    lock:function(){ tone(180,.07,"triangle",.08); },
+    clear:function(n){ [523,659,784,1046].slice(0,n+1).forEach(function(f,i){ setTimeout(function(){ tone(f,.14,"triangle",.1); },i*70); }); },
+    over:function(){ [400,300,200,120].forEach(function(f,i){ setTimeout(function(){ tone(f,.18,"sawtooth",.08); },i*130); }); }
+  };
+})();
+
+var board, cur, next, score, lines, level, over, paused, dropT, dropInterval, bag;
+
+function emptyBoard(){
+  var b=[]; for(var r=0;r<ROWS;r++){ b.push(new Array(COLS).fill(null)); } return b;
+}
+function shuffleBag(){
+  var a=KEYS.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function spawn(){
+  if(!bag.length) bag=shuffleBag();
+  var k=next;
+  next=bag.pop();
+  if(!bag.length) bag=shuffleBag();
+  var m=SHAPES[k].m;
+  cur={k:k,color:SHAPES[k].c,m:m.map(function(row){ return row.slice(); }),x:Math.floor((COLS-m[0].length)/2),y:0};
+  if(collide(cur.m,cur.x,cur.y)) gameOver();
+}
+function collide(m,ox,oy){
+  for(var r=0;r<m.length;r++) for(var c=0;c<m[r].length;c++){
+    if(!m[r][c]) continue;
+    var x=ox+c, y=oy+r;
+    if(x<0||x>=COLS||y>=ROWS) return true;
+    if(y>=0&&board[y][x]) return true;
+  }
+  return false;
+}
+function rotate(m){
+  var n=m.length, out=[];
+  for(var r=0;r<n;r++){ out.push([]); for(var c=0;c<n;c++) out[r][c]=m[n-1-c][r]; }
+  return out;
+}
+function tryRotate(){
+  var m=rotate(cur.m);
+  var kicks=[0,-1,1,-2,2];
+  for(var i=0;i<kicks.length;i++){
+    if(!collide(m,cur.x+kicks[i],cur.y)){ cur.m=m; cur.x+=kicks[i]; SFX.rot(); return; }
+  }
+}
+function lock(){
+  for(var r=0;r<cur.m.length;r++) for(var c=0;c<cur.m[r].length;c++){
+    if(cur.m[r][c] && cur.y+r>=0) board[cur.y+r][cur.x+c]=cur.color;
+  }
+  SFX.lock();
+  var cleared=0;
+  for(var y=ROWS-1;y>=0;y--){
+    if(board[y].every(function(v){ return !!v; })){
+      board.splice(y,1); board.unshift(new Array(COLS).fill(null)); cleared++; y++;
+    }
+  }
+  if(cleared){
+    lines+=cleared;
+    score+=[0,100,300,500,800][cleared]*level;
+    level=Math.floor(lines/10)+1;
+    SFX.clear(cleared);
+  }
+  hud(); spawn();
+}
+function step(){
+  if(!collide(cur.m,cur.x,cur.y+1)) cur.y++;
+  else lock();
+}
+function hardDrop(){
+  while(!collide(cur.m,cur.x,cur.y+1)) cur.y++;
+  score+=2; lock();
+}
+function gameOver(){
+  over=true; SFX.over();
+  $("ov").innerHTML='<h2>게임 오버</h2><p>점수 '+score+' · 레벨 '+level+' · '+lines+'줄</p><div class="acts"><button class="btn main" id="ag" type="button">다시 하기</button></div>';
+  $("ov").classList.add("on");
+  $("ag").onclick=start;
+  if(window.ArcadeRank) ArcadeRank.show({id:"neon-blocks", score:score, cancelIf:function(){ return !over; }});
+}
+function hud(){
+  $("sc").textContent=score;
+  if(score>best){ best=score; st("neon-blocks-best",String(best)); }
+  $("bs").textContent=best;
+  $("lv").textContent=level; $("ln").textContent=lines;
+}
+function start(){
+  board=emptyBoard(); bag=shuffleBag(); score=0; lines=0; level=1; over=false; paused=false;
+  dropT=0; next=KEYS[Math.floor(Math.random()*KEYS.length)];
+  $("ov").classList.remove("on"); $("pauseBtn").textContent="일시정지";
+  spawn(); hud();
+}
+function drawCell(g,x,y,color,alpha){
+  g.globalAlpha=alpha==null?1:alpha;
+  g.fillStyle=color; g.fillRect(x*CELL+1,y*CELL+1,CELL-2,CELL-2);
+  g.fillStyle="rgba(255,255,255,.28)"; g.fillRect(x*CELL+1,y*CELL+1,CELL-2,5);
+  g.globalAlpha=1;
+}
+function ghostY(){
+  var y=cur.y;
+  while(!collide(cur.m,cur.x,y+1)) y++;
+  return y;
+}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle="rgba(255,255,255,.06)"; ctx.lineWidth=1;
+  for(var gx=1;gx<COLS;gx++){ ctx.beginPath(); ctx.moveTo(gx*CELL,0); ctx.lineTo(gx*CELL,cv.height); ctx.stroke(); }
+  for(var gy=1;gy<ROWS;gy++){ ctx.beginPath(); ctx.moveTo(0,gy*CELL); ctx.lineTo(cv.width,gy*CELL); ctx.stroke(); }
+  for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(board[r][c]) drawCell(ctx,c,r,board[r][c]);
+  if(cur&&!over){
+    var gy2=ghostY();
+    for(var r2=0;r2<cur.m.length;r2++) for(var c2=0;c2<cur.m[r2].length;c2++){
+      if(!cur.m[r2][c2]) continue;
+      if(gy2!==cur.y) drawCell(ctx,cur.x+c2,gy2+r2,cur.color,.18);
+      drawCell(ctx,cur.x+c2,cur.y+r2,cur.color);
+    }
+  }
+  /* 다음 블록 */
+  nxCtx.clearRect(0,0,nx.width,nx.height);
+  var nm=SHAPES[next].m, nc=SHAPES[next].c;
+  var minR=99,maxR=-1,minC=99,maxC=-1;
+  for(var a=0;a<nm.length;a++) for(var b=0;b<nm[a].length;b++) if(nm[a][b]){ minR=Math.min(minR,a); maxR=Math.max(maxR,a); minC=Math.min(minC,b); maxC=Math.max(maxC,b); }
+  var w=(maxC-minC+1)*18, h=(maxR-minR+1)*18, ox=(nx.width-w)/2, oy=(nx.height-h)/2;
+  for(var a2=0;a2<nm.length;a2++) for(var b2=0;b2<nm[a2].length;b2++){
+    if(!nm[a2][b2]) continue;
+    nxCtx.fillStyle=nc; nxCtx.fillRect(ox+(b2-minC)*18+1,oy+(a2-minR)*18+1,16,16);
+  }
+  if(paused){
+    ctx.fillStyle="rgba(8,12,30,.7)"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle="#fff"; ctx.font="900 24px system-ui,sans-serif"; ctx.textAlign="center";
+    ctx.fillText("일시정지",cv.width/2,cv.height/2);
+  }
+}
+var last=0;
+function loop(ts){
+  var dt=Math.min(0.1,(ts-last)/1000||0.016); last=ts;
+  if(!over&&!paused&&cur){
+    dropInterval=Math.max(0.08,0.8-Math.pow(level-1,0.85)*0.09);
+    dropT+=dt;
+    if(dropT>=dropInterval){ dropT=0; step(); }
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+function doKey(k){
+  if(over) return;
+  if(k==="left"){ if(!collide(cur.m,cur.x-1,cur.y)){ cur.x--; SFX.move(); } }
+  else if(k==="right"){ if(!collide(cur.m,cur.x+1,cur.y)){ cur.x++; SFX.move(); } }
+  else if(k==="down"){ step(); score+=1; hud(); }
+  else if(k==="rot"){ tryRotate(); }
+  else if(k==="drop"){ hardDrop(); }
+  else if(k==="pause"){ paused=!paused; $("pauseBtn").textContent=paused?"계속하기":"일시정지"; }
+}
+document.addEventListener("keydown",function(e){
+  var k=e.key;
+  if(k==="ArrowLeft"){ doKey("left"); e.preventDefault(); }
+  else if(k==="ArrowRight"){ doKey("right"); e.preventDefault(); }
+  else if(k==="ArrowDown"){ doKey("down"); e.preventDefault(); }
+  else if(k==="ArrowUp"||k==="x"||k==="X"){ doKey("rot"); e.preventDefault(); }
+  else if(k===" "){ doKey("drop"); e.preventDefault(); }
+  else if(k==="p"||k==="P"){ doKey("pause"); }
+  else if(k==="Enter"&&over){ start(); }
+});
+var tsx=0,tsy=0;
+cv.addEventListener("touchstart",function(e){ var t=e.changedTouches[0]; tsx=t.clientX; tsy=t.clientY; e.preventDefault(); },{passive:false});
+cv.addEventListener("touchend",function(e){
+  var t=e.changedTouches[0], dx=t.clientX-tsx, dy=t.clientY-tsy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20){ doKey("rot"); return; }
+  if(Math.abs(dx)>Math.abs(dy)) doKey(dx>0?"right":"left"); else doKey(dy>0?"down":"rot");
+  e.preventDefault();
+},{passive:false});
+document.querySelectorAll("#pad [data-k]").forEach(function(b){ b.addEventListener("click",function(){ doKey(b.getAttribute("data-k")); }); });
+$("nw").onclick=start;
+$("pauseBtn").onclick=function(){ doKey("pause"); };
+$("snd").onclick=function(){ SFX.on=!SFX.on; $("snd").textContent=SFX.on?"🔊":"🔇"; };
+$("rk").onclick=function(){ if(window.ArcadeRank) ArcadeRank.open({id:"neon-blocks"}); };
+if(!SFX.on){ $("snd").textContent="🔇"; }
+if(window.ArcadeRank && window.ArcadeRank.games && !window.ArcadeRank.games["neon-blocks"]){
+  window.ArcadeRank.games["neon-blocks"]={title:["네온 블록","Neon Blocks"],better:"high",unit:["점"," pts"],label:["점수","Score"],bounds:[1,2000000]};
+}
+$("bs").textContent=best;
+start();
+requestAnimationFrame(loop);
+})();
+</script>
+<script src="home.js"></script>
+</body>
+</html>
