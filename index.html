@@ -358,6 +358,15 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
 .cats{display:flex; flex-wrap:wrap; gap:8px; margin:-14px 0 16px}
 .cats button{border:1px solid var(--line); background:none; color:var(--body); border-radius:999px; padding:8px 14px; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer}
 .cats button[aria-pressed="true"]{background:#fff; border-color:#fff; color:var(--bg)}
+/* 게임 검색·정렬·장르 필터 */
+.gtools{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 16px}
+.gsearch{flex:1 1 220px; display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:9px 16px; color:var(--muted)}
+.gsearch input{flex:1; min-width:0; border:0; outline:0; background:none; color:var(--ink); font:inherit; font-size:15px}
+.gsearch input::placeholder{color:var(--muted)}
+.gsort{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800; color:var(--body); white-space:nowrap}
+.gsort select{border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:9px 12px; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; max-width:150px}
+.gempty{margin:4px 0 20px; color:var(--body); font-weight:700}
+@media (max-width:520px){ .gsearch{flex-basis:100%} }
 #games .grid.five .game[hidden]{display:none}
 </style>
 <script>
@@ -453,6 +462,12 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
       <button type="button" data-cat="arcade" aria-pressed="false" data-i="ct_arc">아케이드·레이싱</button>
       <button type="button" data-cat="board" aria-pressed="false" data-i="ct_brd">보드·배우기</button>
     </div>
+    <div class="gtools" id="gtools">
+      <label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gameSearch" placeholder="게임 이름으로 검색" aria-label="게임 검색" autocomplete="off"></label>
+      <label class="gsort">정렬 <select id="gameSort" aria-label="게임 정렬"><option value="default">기본순</option><option value="popular">인기순</option><option value="name">이름순</option></select></label>
+      <label class="gsort">장르 <select id="gameGenre" aria-label="장르 필터"><option value="all">전체 장르</option></select></label>
+    </div>
+    <p class="gempty" id="gameEmpty" hidden>검색 결과가 없습니다.</p>
     <div class="grid five">
       <a class="game rv" href="https://skadnrwhd-web.github.io/seoul-escape/" data-play="seoul-escape" target="_blank" rel="noopener" style="--hue:var(--lime); --c1:#064e3b; --c2:#10b981">
         <div class="cover"><span class="badge" data-i="b_alg">알고리즘</span>
@@ -1157,6 +1172,58 @@ var PK={grid:null,third:false,day:0,add:null};
     for(k=0;k<cards.length;k++){ cards[k].hidden=!(cat==="all"||cards[k].getAttribute("data-cat")===cat); cards[k].classList.add("in-view"); }
     if(window.track) window.track("game_filter",{cat:cat}); });
 })();
+/* 게임 검색·정렬·장르 필터: 이름+설명 검색, 인기순(랭킹 기록 수)/이름순 정렬, 장르 선택. 기존 분류 버튼(#cats)과 함께 동작한다. 가짜 플레이 횟수는 쓰지 않는다. */
+(function(){
+  var grid=document.querySelector("#games .grid.five"); if(!grid) return;
+  var cards=Array.prototype.slice.call(grid.querySelectorAll(".game[data-play]"));
+  if(!cards.length) return;
+  var search=document.getElementById("gameSearch"), sortSel=document.getElementById("gameSort"),
+      genreSel=document.getElementById("gameGenre"), empty=document.getElementById("gameEmpty");
+  if(!search||!sortSel||!genreSel) return;
+  cards.forEach(function(c,i){ c.setAttribute("data-idx",i); });
+  /* 장르 선택지: 페이지에 실제로 있는 배지(장르 태그)만, 처음 나온 순서대로. 새로 만들지 않는다. */
+  var seen={}, badges=[];
+  cards.forEach(function(c){ var b=c.querySelector(".badge"), t=b?b.textContent.trim():""; if(t&&!seen[t]){ seen[t]=1; badges.push(t); } });
+  badges.forEach(function(t){ var o=document.createElement("option"); o.value=t; o.textContent=t; genreSel.appendChild(o); });
+  function popBySlug(){ var m={}, c=(typeof dashSt!=="undefined"&&dashSt.counts)||{}, k;
+    for(k in c){ var s=(typeof dashSlug==="function")?dashSlug(k):k; m[s]=(m[s]||0)+(c[k]||0); } return m; }
+  function pickSlugs(){ var out=[], els=document.querySelectorAll("#pickGrid [data-play]"), i;
+    for(i=0;i<els.length;i++){ var s=els[i].getAttribute("data-play"); if(s&&out.indexOf(s)<0) out.push(s); } return out; }
+  function nameOf(c){ var h=c.querySelector("h3"); return h?h.textContent.trim():""; }
+  function applyTools(){
+    var q=search.value.trim().toLowerCase();
+    var catBtn=document.querySelector('#cats button[aria-pressed="true"]');
+    var cat=catBtn?catBtn.getAttribute("data-cat"):"all";
+    var genre=genreSel.value, sort=sortSel.value;
+    var pop=popBySlug(), picks=pickSlugs(), visible=0;
+    var ordered=cards.slice();
+    if(sort==="name"){ ordered.sort(function(a,b){ return nameOf(a).localeCompare(nameOf(b),"ko"); }); }
+    else if(sort==="popular"){
+      if(typeof dashSt!=="undefined"&&dashSt.counts){ ordered.sort(function(a,b){ var pa=pop[a.getAttribute("data-play")]||0, pb=pop[b.getAttribute("data-play")]||0;
+        return pb-pa||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
+      else { var rank={}; picks.forEach(function(s,i){ rank[s]=i; });
+        ordered.sort(function(a,b){ var ra=rank[a.getAttribute("data-play")], rb=rank[b.getAttribute("data-play")];
+          ra=(ra==null?999:ra); rb=(rb==null?999:rb);
+          return ra-rb||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
+    } else { ordered.sort(function(a,b){ return +a.getAttribute("data-idx")-+b.getAttribute("data-idx"); }); }
+    ordered.forEach(function(c){ grid.appendChild(c); });
+    cards.forEach(function(c){
+      var bd=c.querySelector(".badge"), badge=bd?bd.textContent.trim():"";
+      var text=(nameOf(c)+" "+((c.querySelector("p")||{}).textContent||"")).toLowerCase();
+      var ok=(cat==="all"||c.getAttribute("data-cat")===cat)
+        &&(genre==="all"||badge===genre)
+        &&(!q||text.indexOf(q)>-1);
+      c.hidden=!ok; if(ok){ visible++; c.classList.add("in-view"); }
+    });
+    if(empty) empty.hidden=visible!==0;
+  }
+  window.__arcadePopReady=function(){ if(sortSel.value==="popular") applyTools(); };
+  search.addEventListener("input",function(){ applyTools(); if(window.track) window.track("game_search",{q:search.value.trim().slice(0,40)}); });
+  sortSel.addEventListener("change",function(){ applyTools(); if(window.track) window.track("game_sort",{sort:sortSel.value}); });
+  genreSel.addEventListener("change",function(){ applyTools(); if(window.track) window.track("game_filter",{genre:genreSel.value}); });
+  var catsBox=document.getElementById("cats");
+  if(catsBox) catsBox.addEventListener("click",function(){ setTimeout(applyTools,0); });
+})();
 var pl=document.querySelectorAll("[data-play]"); for(i=0;i<pl.length;i++) pl[i].addEventListener("click",function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); openPlayer(this); });
 /* 오늘의 픽 카드: 커뮤니티 게임과 같은 방식으로 이 사이트 안에서 연다 */
 var pkEls=document.querySelectorAll("#picks [data-cg]"); for(i=0;i<pkEls.length;i++) pkEls[i].addEventListener("click",function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1) return; e.preventDefault(); track('pick_click',{game_id:this.getAttribute("data-cg")}); openPlayer(this); });
@@ -1459,7 +1526,7 @@ function dashLang(){ if(!dashSt||!dashSt.loaded) return; dashPaintPop(); dashFil
 function dashInit(){ if(dashSt.loaded) return; if(!window.ArcadeRank){ setTimeout(dashInit,400); return; } dashSt.loaded=true;
   dashSt.ids=Object.keys(ArcadeRank.games).filter(function(id){ return !!dashCard(id); });
   document.getElementById("dashSel").addEventListener("change",function(){ dashPick(this.value); });
-  ArcadeRank.counts(function(c){ dashSt.counts=c||{}; var best=dashSt.ids.slice().sort(function(a,b){ return (dashSt.counts[b]||0)-(dashSt.counts[a]||0); })[0]; dashSt.sel=best||dashSt.ids[0]; dashPaintPop(); dashFillSel(); if(dashSt.sel) dashPick(dashSt.sel); },dashSt.ids); }
+  ArcadeRank.counts(function(c){ dashSt.counts=c||{}; if(window.__arcadePopReady) window.__arcadePopReady(); var best=dashSt.ids.slice().sort(function(a,b){ return (dashSt.counts[b]||0)-(dashSt.counts[a]||0); })[0]; dashSt.sel=best||dashSt.ids[0]; dashPaintPop(); dashFillSel(); if(dashSt.sel) dashPick(dashSt.sel); },dashSt.ids); }
 (function(){ var d=document.getElementById("dash"); if(!d) return;
   /* 스크롤을 내리지 않아도 대시보드가 차 있도록 페이지 로딩이 끝나면 바로 불러온다(rank.js가 늦으면 dashInit이 스스로 기다린다) */
   function bootDash(){ setTimeout(dashInit,0); }
