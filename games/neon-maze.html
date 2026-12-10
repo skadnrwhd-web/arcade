@@ -31,10 +31,10 @@ canvas{display:block;width:100%;height:auto;border-radius:16px;background:#05070
 #ov h2{margin:0;font-size:28px}#ov p{margin:0;opacity:.85}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #tip{font-size:12px;opacity:.6;text-align:center;width:min(92vw,420px)}
-#pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center}
-#pad .btn{padding:0;font-size:18px}
+#pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center}
+#pad .btn{padding:0;font-size:22px}
 #pad .sp{visibility:hidden}
-@media (min-width:700px){ #pad{display:none} }
+
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ canvas{display:block;width:100%;height:auto;border-radius:16px;background:#05070
   <div id="top"><div class="tl"><a class="btn ic home" href="../index.html" aria-label="UJ ARCADE 홈으로" title="홈">⌂</a><h1>네온 팩맨</h1></div><div class="sc"><div class="box"><small>점수</small><b id="sc">0</b></div><div class="box"><small>최고</small><b id="bs">0</b></div><button class="btn ic" id="snd" type="button" aria-label="소리 끄기" title="소리">🔊</button><button class="btn ic" id="rk" type="button" aria-label="랭킹" title="랭킹">🏆</button></div></div>
   <div id="bar"><span id="lives">●●●</span><span>알을 다 먹으면 다음 레벨!</span><span><button class="btn" id="nw" type="button">새 게임</button></span></div>
   <div id="cvwrap"><canvas id="cv" width="380" height="440"></canvas><div id="ov"></div></div>
-  <div id="tip">방향키·WASD 또는 화면을 밀어서(스와이프) 움직이세요. 파워 알을 먹으면 7초간 유령을 잡을 수 있어요.</div>
+  <div id="tip">방향키·WASD·아래 방향패드·화면 밀기·화면 톡 누르기 모두 돼요. 파워 알을 먹으면 7초간 유령을 잡을 수 있어요.</div>
   <div id="pad">
     <span class="sp"></span><button class="btn" data-d="up" type="button">▲</button><span class="sp"></span>
     <button class="btn" data-d="left" type="button">◀</button><button class="btn" data-d="down" type="button">▼</button><button class="btn" data-d="right" type="button">▶</button>
@@ -129,7 +129,7 @@ function findStart(){
 var START=findStart();
 
 function resetPositions(){
-  pac={c:START.c,r:START.r,x:START.c*T+T/2,y:START.r*T+T/2,dir:DIRS.left,want:DIRS.left,moving:false};
+  pac={c:START.c,r:START.r,x:START.c*T+T/2,y:START.r*T+T/2,dir:DIRS.left,want:DIRS.left,moving:true,destC:START.c-1,destR:START.r};
   var defs=[
     {name:"blinky",color:"#ff5a5a",c:9,r:8,home:{c:9,r:8}},
     {name:"pinky",color:"#ffb8de",c:8,r:10,home:{c:8,r:10}},
@@ -137,13 +137,13 @@ function resetPositions(){
     {name:"clyde",color:"#ffb84d",c:10,r:10,home:{c:10,r:10}}
   ];
   ghosts=defs.map(function(d,i){
-    return {name:d.name,color:d.color,c:d.c,r:d.r,x:d.c*T+T/2,y:d.r*T+T/2,dir:DIRS.up,mode:"house",houseT:i*1.2,home:d.home,speed:5.6};
+    return {name:d.name,color:d.color,c:d.c,r:d.r,x:d.c*T+T/2,y:d.r*T+T/2,dir:DIRS.up,mode:"house",houseT:i*1.2,home:d.home,speed:4.2,destC:d.c,destR:d.r};
   });
 }
 function start(){
   dots={}; score=0; lives=3; level=1; fright=0; frightT=0; chain=0; over=false; paused=false;
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){ var ch=MAP[r].charAt(c); if(ch==="."||ch==="o") dots[c+","+r]=ch; }
-  resetPositions(); ready=true; readyT=1.2; hud(); $("ov").classList.remove("on");
+  resetPositions(); ready=true; readyT=0.8; hud(); $("ov").classList.remove("on");
 }
 function hud(){
   $("sc").textContent=score;
@@ -151,41 +151,40 @@ function hud(){
   $("bs").textContent=best;
   $("lives").textContent="●".repeat(Math.max(0,lives))||"—";
 }
-function tileCenter(e){ return {c:Math.round((e.x-T/2)/T), r:Math.round((e.y-T/2)/T)}; }
-function atTile(e,c,r){ return Math.abs(e.x-(c*T+T/2))<1.5 && Math.abs(e.y-(r*T+T/2))<1.5; }
-function canMove(e,dir,forGhost){
-  var t=tileCenter(e);
-  return walkable(t.c+dir.x, t.r+dir.y, forGhost);
+function tileOf(e){ return {c:Math.floor(e.x/T), r:Math.floor(e.y/T)}; }
+function centerOf(c,r){ return {x:c*T+T/2, y:r*T+T/2}; }
+function atCenter(e){ var t=tileOf(e), c=centerOf(t.c,t.r); return Math.abs(e.x-c.x)<1 && Math.abs(e.y-c.y)<1; }
+/* 타일 한 칸씩 이동: 목적지 타일 중심을 향해 직진하고, 도착하면 다음 칸을 정한다.
+   예전 stepEntity는 타일 중심에 살짝만 어긋나도 제자리로 되돌려서 팩맨이 아예 안 움직였다. */
+function moveToward(e,destX,destY,speed,dt){
+  var dx=destX-e.x, dy=destY-e.y, d=Math.hypot(dx,dy), mv=speed*T*dt;
+  if(d<=mv){ e.x=destX; e.y=destY; return true; }
+  e.x+=dx/d*mv; e.y+=dy/d*mv; return false;
 }
-function stepEntity(e,dir,speed,dt,forGhost){
-  var t=tileCenter(e);
-  var cx=t.c*T+T/2, cy=t.r*T+T/2;
-  if(Math.abs(e.x-cx)>0.5 || Math.abs(e.y-cy)>0.5){
-    /* 타일 중심으로 먼저 정렬 */
-    var dx=cx-e.x, dy=cy-e.y, d=Math.hypot(dx,dy), mv=speed*T*dt;
-    if(mv>=d){ e.x=cx; e.y=cy; } else { e.x+=dx/d*mv; e.y+=dy/d*mv; }
-    return;
+function pickNext(e,dir,want,forGhost){
+  var t=tileOf(e);
+  var dirs=want?[want,dir]:[dir];
+  for(var i=0;i<dirs.length;i++){
+    var d=dirs[i], nc=t.c+d.x, nr=t.r+d.y;
+    if(walkable(nc,nr,forGhost)) return {c:nc,r:nr,dir:d};
   }
-  if(!walkable(t.c+dir.x,t.r+dir.y,forGhost)) return;
-  e.x+=dir.x*speed*T*dt; e.y+=dir.y*speed*T*dt;
-  if(e.x<(0*T+T/2)) e.x=0*T+T/2; if(e.x>((COLS-1)*T+T/2)) e.x=(COLS-1)*T+T/2;
-  if(e.y<(0*T+T/2)) e.y=0*T+T/2; if(e.y>((ROWS-1)*T+T/2)) e.y=(ROWS-1)*T+T/2;
+  return null;
 }
 function dist(a,b){ var dx=a.c-b.c, dy=a.r-b.r; return dx*dx+dy*dy; }
 function ghostTarget(g){
-  var p=tileCenter(pac);
+  var p=tileOf(pac);
   if(g.mode==="eaten") return {c:9,r:9};
   if(g.mode==="scatter"){
     return g.name==="blinky"?{c:COLS-2,r:1}:g.name==="pinky"?{c:1,r:1}:g.name==="inky"?{c:COLS-2,r:ROWS-2}:{c:1,r:ROWS-2};
   }
   if(g.name==="blinky") return p;
   if(g.name==="pinky") return {c:p.c+pac.dir.x*4, r:p.r+pac.dir.y*4};
-  if(g.name==="inky"){ var b=ghosts[0], t=tileCenter(b); return {c:p.c*2-t.c, r:p.r*2-t.r}; }
-  return dist(tileCenter(g),p)>64? p : {c:1,r:ROWS-2};
+  if(g.name==="inky"){ var b=ghosts[0], t=tileOf(b); return {c:p.c*2-t.c, r:p.r*2-t.r}; }
+  return dist(tileOf(g),p)>64? p : {c:1,r:ROWS-2};
 }
 function ghostDir(g){
-  var t=tileCenter(g);
-  if(!atTile(g,t.c,t.r)) return g.dir;
+  var t=tileOf(g);
+  if(!atCenter(g)) return g.dir;
   var opts=[DIRS.up,DIRS.left,DIRS.down,DIRS.right], bestD=null, bestV=Infinity;
   if(fright>0 && g.mode!=="eaten"){
     var ok=opts.filter(function(d){ return !(d.x===-g.dir.x&&d.y===-g.dir.y) && walkable(t.c+d.x,t.r+d.y,true); });
@@ -206,33 +205,41 @@ function update(dt){
   if(over||paused) return;
   if(ready){ readyT-=dt; if(readyT<=0) ready=false; else return; }
   if(fright>0){ fright-=dt; if(fright<=0){ fright=0; chain=0; } }
-  /* 팩맨 */
-  var pt=tileCenter(pac);
-  if(atTile(pac,pt.c,pt.r)){
-    if(walkable(pt.c+pac.want.x,pt.r+pac.want.y,false)) pac.dir=pac.want;
-    var key=pt.c+","+pt.r;
+  /* 팩맨: 목적지 타일에 도착하면 알을 먹고, 원하는 방향으로 다음 칸을 정한다.
+     반대 방향은 바로 돌아갈 수 있고, 코너에서는 미리 누른 방향으로 돈다. */
+  var pacSpeed=6+Math.min(1,(level-1)*0.2);
+  var dest=centerOf(pac.destC,pac.destR);
+  if(moveToward(pac,dest.x,dest.y,pacSpeed,dt)){
+    pac.c=pac.destC; pac.r=pac.destR;
+    var key=pac.c+","+pac.r;
     if(dots[key]){
       if(dots[key]==="o"){ fright=7; chain=0; score+=50; SFX.power(); }
       else { score+=10; wakaFlip=!wakaFlip; SFX.waka(wakaFlip); }
       delete dots[key]; hud();
       if(Object.keys(dots).length===0){ level++; SFX.win(); startLevel(); return; }
     }
+    var nxt=pickNext(pac,pac.dir,pac.want,false);
+    if(nxt){ pac.dir=nxt.dir; pac.destC=nxt.c; pac.destR=nxt.r; }
+    else { pac.moving=false; }
   }
-  stepEntity(pac,pac.dir,7+Math.min(1.5,(level-1)*0.3),dt,false);
   /* 유령 */
   for(var i=0;i<ghosts.length;i++){
     var g=ghosts[i];
     if(g.mode==="house"){
       g.houseT-=dt;
       g.y+=Math.sin(Date.now()/200+i)*0.15;
-      if(g.houseT<=0){ g.mode="chase"; g.c=9; g.r=9; g.x=9*T+T/2; g.y=9*T+T/2; g.dir=DIRS.up; }
+      if(g.houseT<=0){ g.mode="chase"; g.c=9; g.r=9; g.x=9*T+T/2; g.y=9*T+T/2; g.dir=DIRS.up; g.destC=9; g.destR=8; }
       continue;
     }
-    var gt=tileCenter(g);
-    if(atTile(g,gt.c,gt.r)) g.dir=ghostDir(g);
-    var sp=g.mode==="eaten"?11:(fright>0?3.4:5.6+Math.min(1.2,(level-1)*0.25));
-    stepEntity(g,g.dir,sp,dt,true);
-    if(g.mode==="eaten" && atTile(g,9,9)){ g.mode="chase"; g.c=9; g.r=9; }
+    var gdest=centerOf(g.destC,g.destR);
+    if(moveToward(g,gdest.x,gdest.y,g.mode==="eaten"?10:(fright>0?3:4.2+Math.min(0.8,(level-1)*0.2)),dt)){
+      g.c=g.destC; g.r=g.destR;
+      if(g.mode==="eaten" && g.c===9 && g.r===9){ g.mode="chase"; }
+      g.dir=ghostDir(g);
+      var nd={c:g.c+g.dir.x, r:g.r+g.dir.y};
+      if(walkable(nd.c,nd.r,true)){ g.destC=nd.c; g.destR=nd.r; }
+      else { var alt=pickNext(g,g.dir,null,true); if(alt){ g.dir=alt.dir; g.destC=alt.c; g.destR=alt.r; } }
+    }
     /* 충돌 */
     if(Math.abs(g.x-pac.x)<T*0.6 && Math.abs(g.y-pac.y)<T*0.6){
       if(fright>0 && g.mode!=="eaten"){
@@ -246,7 +253,7 @@ function update(dt){
 }
 function startLevel(){
   for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){ var ch=MAP[r].charAt(c); if(ch==="."||ch==="o") dots[c+","+r]=ch; }
-  resetPositions(); ready=true; readyT=1.2; hud();
+  resetPositions(); ready=true; readyT=0.8; hud();
 }
 function die(){
   lives--; SFX.die(); hud();
@@ -257,7 +264,7 @@ function die(){
     $("ag").onclick=start;
     if(window.ArcadeRank) ArcadeRank.show({id:"neon-pacman", score:score, cancelIf:function(){ return !over; }});
   } else {
-    resetPositions(); ready=true; readyT=1.2;
+    resetPositions(); ready=true; readyT=0.8;
   }
 }
 function draw(){
@@ -320,7 +327,14 @@ function loop(ts){
   update(dt); draw();
   requestAnimationFrame(loop);
 }
-function setWant(d){ pac.want=DIRS[d]; }
+function setWant(d){
+  var nd=DIRS[d];
+  /* 반대 방향은 바로 돌아가게: 다음 칸까지 가지 않고 온 길을 되돌아간다 */
+  if(pac && nd.x===-pac.dir.x && nd.y===-pac.dir.y && !atCenter(pac)){
+    pac.dir=nd; pac.want=nd; pac.destC=pac.c; pac.destR=pac.r; return;
+  }
+  pac.want=nd;
+}
 document.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
   if(k==="arrowup"||k==="w"){ setWant("up"); e.preventDefault(); }
@@ -334,11 +348,23 @@ var tsx=0,tsy=0;
 cv.addEventListener("touchstart",function(e){ var t=e.changedTouches[0]; tsx=t.clientX; tsy=t.clientY; e.preventDefault(); },{passive:false});
 cv.addEventListener("touchend",function(e){
   var t=e.changedTouches[0], dx=t.clientX-tsx, dy=t.clientY-tsy;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<18) return;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<18){
+    /* 가볍게 톡 누르면 팩맨 쪽으로 간다: 누른 위치가 팩맨보다 어느 쪽인지로 방향을 정한다 */
+    var rct=cv.getBoundingClientRect();
+    var px=pac.x*(rct.width/cv.width), py=pac.y*(rct.height/cv.height);
+    var rx=t.clientX-rct.left-px, ry=t.clientY-rct.top-py;
+    if(Math.max(Math.abs(rx),Math.abs(ry))<10) return;
+    setWant(Math.abs(rx)>Math.abs(ry)?(rx>0?"right":"left"):(ry>0?"down":"up"));
+    return;
+  }
   setWant(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
   e.preventDefault();
 },{passive:false});
-document.querySelectorAll("#pad [data-d]").forEach(function(b){ b.addEventListener("click",function(){ setWant(b.getAttribute("data-d")); }); });
+/* 방향패드는 누르는 즉시 반응하게 touchstart로 (click은 늦게 먹힐 때가 있다) */
+document.querySelectorAll("#pad [data-d]").forEach(function(b){
+  b.addEventListener("touchstart",function(e){ setWant(b.getAttribute("data-d")); e.preventDefault(); },{passive:false});
+  b.addEventListener("click",function(){ setWant(b.getAttribute("data-d")); });
+});
 $("nw").onclick=start;
 $("snd").onclick=function(){ SFX.on=!SFX.on; $("snd").textContent=SFX.on?"🔊":"🔇"; $("snd").classList.toggle("off",!SFX.on); };
 $("rk").onclick=function(){ if(window.ArcadeRank) ArcadeRank.open({id:"neon-pacman"}); };
