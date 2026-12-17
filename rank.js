@@ -29,6 +29,7 @@
     "infinite-stairs": { title: ["네온 무한의 계단", "Neon Infinite Stairs"], better: "high", unit: ["층", "F"], label: ["층수", "Floor"], bounds: [1, 100000] },
     "poly-track":    { title: ["네온 폴리트랙", "Neon PolyTrack"], better: "low", fmt: "centis", unit: ["초", "s"], label: ["완주 시간", "Time"], bounds: [1500, 600000] },
     "water-ring":    { title: ["물 고리 걸기", "Water Ring Toss"], better: "low", fmt: "tenths", unit: ["초", "s"], label: ["시간", "Time"], bounds: [20, 6000] },
+    "cross-road":    { title: ["퇴근길 건너기", "Commute Cross"], better: "high", unit: ["칸", " steps"], label: ["거리", "Distance"], bounds: [1, 3000] },
     "knife-throw":   { title: ["네온 칼 던지기", "Neon Knife Throw"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 200000] },
     "potion-sort":   { title: ["네온 물약 정리", "Neon Potion Sort"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 5000000] },
     "brick-breaker-100": { title: ["네온 100공 벽돌깨기", "Neon 100-Ball Brick Breaker"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 3000000] },
