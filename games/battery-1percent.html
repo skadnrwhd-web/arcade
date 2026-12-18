@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 폰 화면에 맞추기 + 아이폰 노치·홈바 영역까지 고려 -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
+<title>배터리 1% — 충전기 잡기</title>
+<style>
+/* ===== 기본 색 (SF 관제실 느낌: 어두운 남색 + 청록 네온) ===== */
+:root{
+  --bg:#070b18; --panel:#0f1630; --line:#1f2c57; --neon:#3ef2ff; --text:#eaf6ff;
+  --dim:#9fb0d6; --yellow:#ffd83d; --red:#ff4d6d; --green:#3dff9a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  display:flex;justify-content:center;
+  /* 두 번 탭 확대·길게 눌러 메뉴 뜨는 것 막기 */
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+main{
+  width:min(480px,100%);
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+}
+.tag{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--neon);
+  border:1px solid #3ef2ff55;border-radius:999px;padding:3px 10px;margin:2px 0 6px}
+h1{font-size:28px;margin:2px 0 4px}
+.sub{color:var(--dim);margin:0 0 12px;line-height:1.5;font-size:15px;word-break:keep-all}
+
+/* ===== 상단 계기판 (배터리·점수·남은 시간) ===== */
+.hud{display:flex;gap:8px;margin-bottom:8px}
+.hud div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:8px 6px;text-align:center;font-size:12px;color:var(--dim)}
+.hud b{font-size:22px;display:block;color:var(--text);font-variant-numeric:tabular-nums}
+/* 배터리 게이지 막대 */
+.gauge{height:12px;background:#0b1128;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.gauge i{display:block;height:100%;width:1%;background:var(--red);border-radius:999px;transition:width .15s,background .2s}
+
+/* ===== 게임판 ===== */
+#stage{
+  position:relative;height:clamp(340px,52vh,520px);border-radius:22px;overflow:hidden;
+  border:2px solid #2a3a73;
+  background:
+    repeating-linear-gradient(0deg,#3ef2ff10 0 1px,transparent 1px 32px),
+    repeating-linear-gradient(90deg,#3ef2ff10 0 1px,transparent 1px 32px),
+    radial-gradient(circle at 50% 40%,#16224a,#070b18 75%);
+  box-shadow:inset 0 0 40px #3ef2ff18;
+}
+#stage.hit{animation:flash .25s}
+@keyframes flash{0%{box-shadow:inset 0 0 80px #ff4d6d}100%{box-shadow:inset 0 0 40px #3ef2ff18}}
+/* 절전 모드 안내 (처음 3초) */
+#grace{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--neon);
+  background:#070b18cc;border:1px solid #3ef2ff66;border-radius:999px;padding:4px 10px;display:none;z-index:2;white-space:nowrap}
+/* 떨어지는 충전기·물방울 버튼 */
+.item{position:absolute;width:64px;height:64px;border:0;border-radius:50%;font-size:36px;line-height:64px;
+  padding:0;background:#ffffff26;box-shadow:0 0 14px #3ef2ff55;cursor:pointer;animation:pop .18s ease-out;z-index:1}
+.item.bad{box-shadow:0 0 14px #ff4d6d77}
+.item.fade{transition:opacity .2s,transform .2s;opacity:0;transform:scale(.6)}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+/* 누른 자리에 뜨는 +7% / −10% */
+.fx{position:absolute;font-weight:800;font-size:20px;pointer-events:none;animation:up .6s ease-out forwards;z-index:3}
+@keyframes up{to{transform:translateY(-36px);opacity:0}}
+
+/* ===== 시작·카운트다운·결과 화면 ===== */
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:22px;background:#070b18d9;z-index:4}
+#msg p{color:#cfd9f5;line-height:1.55;margin:0;word-break:keep-all}
+#msg h2{margin:0;font-size:26px}
+.legend{font-size:13px;color:var(--dim);line-height:1.7}
+.count{font-size:84px;font-weight:900;color:var(--neon);text-shadow:0 0 24px #3ef2ff}
+.record{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--neon);
+  border:1px dashed #3ef2ff77;border-radius:10px;padding:8px 10px;word-break:keep-all}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button.start{background:var(--yellow);color:#171717;border:0;border-radius:999px;padding:14px 28px;
+  font-size:18px;font-weight:800;cursor:pointer}
+button.ghost{background:transparent;color:var(--text);border:1px solid #3ef2ff88;border-radius:999px;
+  padding:13px 20px;font-size:16px;cursor:pointer}
+#sound{position:absolute;right:10px;bottom:10px;z-index:5;background:#070b18cc;border:1px solid var(--line);
+  color:var(--text);border-radius:999px;width:40px;height:40px;font-size:18px;padding:0;cursor:pointer}
+
+/* ===== 다음 제작 투표 ===== */
+.vote{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.vote p{margin:0 0 10px;font-weight:700;word-break:keep-all}
+.vote button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #33427a;
+  background:#151e3d;color:var(--text);font-size:16px;cursor:pointer;text-align:left}
+.vote button.sel{border-color:var(--yellow);background:#2c2a45}
+.vote .small{color:var(--dim);font-size:13px;font-weight:400;margin:6px 0 0}
+.vote .vhead{font-size:18px;color:var(--neon);line-height:1.45}
+.vote .vpromise{display:block;font-size:15px;color:var(--yellow)}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">⚡ 충전 관제실</span>
+  <h1>🔋 배터리 1%</h1>
+  <p class="sub">충전기 🔌를 잡아 30초 안에 100%를 채우세요. 물방울 💧을 누르면 배터리가 줄어요.</p>
+
+  <!-- 계기판 -->
+  <div class="hud">
+    <div>배터리<b id="bat">1%</b></div>
+    <div>점수<b id="score">0</b></div>
+    <div>남은 시간<b id="time">30</b></div>
+  </div>
+  <div class="gauge"><i id="gauge"></i></div>
+
+  <!-- 게임판 -->
+  <div id="stage">
+    <div id="grace">절전 모드 · 3초 동안 배터리가 안 줄어요</div>
+    <div id="msg">
+      <p>AI 직원 3명이 영상 속 이야기를<br>진짜로 해 볼 수 있는 게임으로 만들었어요.</p>
+      <p class="legend">🔌 +7% · 💧 −10% · 1초마다 −1%</p>
+      <button class="start" id="start">시작하기</button>
+    </div>
+    <button id="sound" aria-label="소리 켜기/끄기">🔊</button>
+  </div>
+
+  <!-- 다음 제작 투표 (댓글 유도) -->
+  <section class="vote">
+    <!-- 머리말 두 줄: 날짜는 아래 스크립트의 VOTE 한 곳에서만 바꾸면 됨 -->
+    <p class="vhead"><span id="voteTitle">3호 소재 투표</span><span id="votePromise" class="vpromise"></span></p>
+    <p>3호는 뭘 만들까요? 번호를 골라 댓글에 남겨주세요 👇</p>
+    <button data-v="1">① 내 이름으로 30초 노래</button>
+    <button data-v="2">② 댓글 한 줄로 애니메이션</button>
+    <button data-v="3">③ 사진 한 장으로 게임 주인공</button>
+    <p class="small" id="picked">번호만 댓글로 찍어 주시면 돼요.</p>
+    <p class="small" id="voteNote">2호는 12/24 연말 결산 카드로 이미 정해져서 투표에 없어요.</p>
+  </section>
+</main>
+
+<script>
+// ===== 게임 규칙 (뮤즈 시제품 숫자 그대로) =====
+const RULE = {
+  playMs: 30000,     // 게임 시간 30초
+  spawnMs: 620,      // 0.62초마다 하나씩 나옴
+  lifeMs: 1150,      // 하나가 화면에 머무는 시간
+  goodRate: 0.72,    // 충전기가 나올 확률 72%
+  charge: 7,         // 충전기 누르면 +7%
+  hurt: 10,          // 물방울 누르면 −10%
+  drainMs: 1000,     // 1초마다
+  drain: 1,          // −1%
+  graceMs: 3000      // [추가] 처음 3초는 절전 모드 (1%에서 시작하자마자 끝나지 않게)
+};
+
+// ===== 투표 문구 (날짜를 바꿀 땐 여기만 고치면 됨) =====
+// promiseDate: 3호 제작 날짜 — 12/28은 아직 사장님 승인 전. 빈 칸('')으로 두면 날짜 줄이 숨겨짐
+const VOTE = {
+  no: '3호',
+  promiseDate: '',          // 승인 나면 '12/28'처럼 넣기
+  fixedNo: '2호', fixedDate: '12/24', fixedName: '연말 결산 카드'
+};
+
+// ===== 화면 요소 =====
+const $ = id => document.getElementById(id);
+const stage = $('stage'), msg = $('msg'), grace = $('grace');
+const batEl = $('bat'), scoreEl = $('score'), timeEl = $('time'), gaugeEl = $('gauge');
+
+// ===== 게임 상태 =====
+let bat, score, elapsed, nextSpawn, nextDrain, running = false, paused = false, last = 0;
+let items = [];        // 지금 화면에 떠 있는 버튼들
+let winMs = null;      // 완충한 시각 (기록용)
+let soundOn = true;
+const BEST_KEY = 'battery1pct_best';
+
+// ===== 효과음 (외부 파일 없이 브라우저에서 바로 만든 짧은 소리) =====
+let ac = null;
+function beep(freq, dur, type) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch (e) { /* 소리가 안 돼도 게임은 계속 */ }
+}
+
+// ===== 계기판 그리기 =====
+function draw() {
+  const b = Math.max(0, Math.min(100, bat));
+  batEl.textContent = b + '%';
+  scoreEl.textContent = score;
+  timeEl.textContent = Math.max(0, Math.ceil((RULE.playMs - elapsed) / 1000));
+  gaugeEl.style.width = Math.max(1, b) + '%';
+  gaugeEl.style.background = b < 20 ? 'var(--red)' : b < 60 ? 'var(--yellow)' : 'var(--green)';
+}
+
+// ===== 누른 자리에 +7% / −10% 글자 띄우기 =====
+function fx(x, y, text, color) {
+  const d = document.createElement('div');
+  d.className = 'fx'; d.textContent = text; d.style.color = color;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  stage.appendChild(d); setTimeout(() => d.remove(), 650);
+}
+
+// ===== 충전기·물방울 하나 만들기 (서로 겹치지 않는 자리 찾기) =====
+function makeItem() {
+  const good = Math.random() < RULE.goodRate;
+  const W = stage.clientWidth, H = stage.clientHeight, S = 64, PAD = 8;
+  let x, y, tries = 0;
+  do {
+    x = PAD + Math.random() * (W - S - PAD * 2);
+    y = PAD + 30 + Math.random() * (H - S - PAD * 2 - 30);   // 위쪽 안내 띠 피하기
+    tries++;
+  } while (tries < 10 && items.some(it => Math.hypot(it.x - x, it.y - y) < S + 6));
+
+  const b = document.createElement('button');
+  b.className = 'item' + (good ? '' : ' bad');
+  b.textContent = good ? '🔌' : '💧';
+  b.setAttribute('aria-label', good ? '충전기' : '물방울');
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+  const it = { el: b, x, y, born: elapsed, good, done: false };
+
+  // 손가락이 닿는 순간 바로 반응 (click보다 빠름)
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (!running || paused || it.done) return;
+    it.done = true;
+    if (good) { bat += RULE.charge; score += 10; fx(x + 10, y, '+' + RULE.charge + '%', 'var(--green)'); beep(880, .08); }
+    else {
+      bat -= RULE.hurt; score = Math.max(0, score - 15);
+      fx(x + 6, y, '−' + RULE.hurt + '%', 'var(--red)'); beep(160, .18, 'square');
+      stage.classList.remove('hit'); void stage.offsetWidth; stage.classList.add('hit');
+    }
+    removeItem(it);
+    draw();
+    if (bat >= 100) { winMs = elapsed; end(); }
+    else if (bat <= 0) end();
+  });
+  stage.appendChild(b);
+  items.push(it);
+}
+function removeItem(it) {
+  items = items.filter(x => x !== it);
+  it.el.classList.add('fade');
+  setTimeout(() => it.el.remove(), 200);
+}
+function clearItems() { items.forEach(it => it.el.remove()); items = []; }
+
+// ===== 게임 진행 (매 화면마다 시간 계산 → 일시정지해도 시간이 안 흐름) =====
+function loop(ts) {
+  if (!running) return;
+  const dt = Math.min(100, ts - (last || ts)); last = ts;
+  if (!paused) {
+    elapsed += dt;
+    // 새 버튼 만들기
+    while (elapsed >= nextSpawn) { makeItem(); nextSpawn += RULE.spawnMs; }
+    // 오래된 버튼 없애기
+    items.slice().forEach(it => { if (elapsed - it.born > RULE.lifeMs) removeItem(it); });
+    // 절전 모드 끝나면 1초마다 배터리 −1%
+    grace.style.display = elapsed < RULE.graceMs ? 'block' : 'none';
+    while (elapsed >= nextDrain && elapsed < RULE.playMs) { bat -= RULE.drain; nextDrain += RULE.drainMs; }
+    draw();
+    if (bat <= 0 || elapsed >= RULE.playMs) { end(); return; }
+  }
+  requestAnimationFrame(loop);
+}
+
+// ===== 시작 (3·2·1 카운트다운 후) =====
+function start() {
+  bat = 1; score = 0; elapsed = 0; winMs = null;
+  nextSpawn = 0; nextDrain = RULE.graceMs; clearItems(); draw();
+  let n = 3;
+  msg.innerHTML = '<div class="count">3</div><p>충전기 🔌만 잡으세요!</p>';
+  beep(520, .1);
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { msg.querySelector('.count').textContent = n; beep(520, .1); return; }
+    clearInterval(t);
+    beep(1040, .15);
+    msg.style.display = 'none';
+    running = true; paused = false; last = 0;
+    requestAnimationFrame(loop);
+  }, 700);
+}
+
+// ===== 끝 화면 =====
+function end() {
+  if (!running) return;
+  running = false;
+  clearItems(); grace.style.display = 'none';
+  const b = Math.max(0, Math.min(100, bat));
+  let title, line;
+  if (winMs !== null) {
+    const sec = (winMs / 1000).toFixed(1);
+    title = '🎉 완충 성공!'; line = '완충 ' + sec + '초 · ' + score + '점';
+    beep(660, .12); setTimeout(() => beep(990, .2), 120);
+  } else if (b <= 0) {
+    const sec = (Math.min(elapsed, RULE.playMs) / 1000).toFixed(1);
+    title = '🪫 방전!'; line = sec + '초 버팀 · ' + score + '점';
+    beep(200, .3, 'sawtooth');
+  } else {
+    title = '⏱ 시간 끝! 🔋 ' + b + '%'; line = '30초 · 배터리 ' + b + '% · ' + score + '점';
+    beep(440, .2);
+  }
+  // 최고 점수 저장 (이 폰에만 저장됨)
+  let best = 0;
+  try { best = +localStorage.getItem(BEST_KEY) || 0; if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); } } catch (e) {}
+  const record = '🔋 배터리 1% 게임 | ' + line;
+
+  msg.style.display = 'flex';
+  msg.innerHTML =
+    '<h2>' + title + '</h2>' +
+    '<p>점수 ' + score + '점 · 최고 ' + best + '점</p>' +
+    '<div class="record" id="record"></div>' +
+    '<p>기록을 댓글에 남겨주세요.<br>' + VOTE.no + ' 소재 투표도 아래에서 골라주세요 👇</p>' +
+    '<div class="btns"><button class="start" id="again">다시 하기</button>' +
+    '<button class="ghost" id="copy">기록 복사</button></div>';
+  $('record').textContent = record;
+  $('again').onclick = start;
+  $('copy').onclick = () => copyText(record);
+}
+
+// ===== 기록 복사 (댓글에 붙여넣기용) =====
+function copyText(t) {
+  const done = () => { $('copy').textContent = '복사했어요 ✓'; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done, () => fallback());
+  } else fallback();
+  function fallback() {
+    const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', '');
+    a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    a.remove();
+  }
+}
+
+// ===== 다른 앱으로 넘어가면 자동 일시정지 =====
+document.addEventListener('visibilitychange', () => {
+  if (!running) return;
+  if (document.hidden) {
+    paused = true;
+    msg.style.display = 'flex';
+    msg.innerHTML = '<h2>⏸ 일시정지</h2><p>돌아오셨네요. 이어서 할까요?</p><button class="start" id="resume">계속하기</button>';
+    $('resume').onclick = () => { msg.style.display = 'none'; paused = false; last = 0; };
+  }
+});
+
+// ===== 버튼 연결 =====
+$('start').onclick = start;
+$('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊' : '🔇'; };
+document.querySelectorAll('.vote button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.vote button').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  $('picked').textContent = '댓글에 이렇게 남겨주세요: "' + b.dataset.v + '번!"';
+});
+
+// 투표 머리말 채우기
+$('voteTitle').textContent = VOTE.no + ' 소재 투표';
+if (VOTE.promiseDate) $('votePromise').textContent = '1위는 ' + VOTE.promiseDate + '에 진짜 만듭니다';
+else $('votePromise').style.display = 'none';
+$('voteNote').textContent = VOTE.fixedNo + '는 ' + VOTE.fixedDate + ' ' + VOTE.fixedName + '로 이미 정해져서 투표에 없어요.';
+
+// 첫 화면 계기판
+bat = 1; score = 0; elapsed = 0; draw();
+</script>
+</body>
+</html>
