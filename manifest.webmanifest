@@ -1,7 +1,7 @@
 {
   "name": "UJ ARCADE",
   "short_name": "UJ ARCADE",
-  "description": "설치 없이 바로 하는 브라우저 게임 모음. 비개발자가 AI와 함께 만들었습니다.",
+  "description": "설치 없이 바로 하는 브라우저 게임 모음. AI와 함께 만들었습니다.",
   "lang": "ko",
   "start_url": "./?utm_source=homescreen",
   "scope": "./",
