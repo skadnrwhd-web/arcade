@@ -129,6 +129,20 @@ body.incity #float,body.incity #log{display:none}
 .cities button{min-height:34px;border-radius:9px;background:#2e2a3d;font-weight:700;font-size:13px}
 .hint{font-size:12px;opacity:.6;text-align:center;margin-top:8px}
 </style>
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>

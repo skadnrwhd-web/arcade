@@ -40,6 +40,20 @@ h1{margin:0;font-size:28px;font-weight:900;letter-spacing:.02em;background:linea
 #ov h2{margin:0;font-size:28px}#ov p{margin:0;opacity:.85}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 </style>
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
 </head>
 <body>
 <div id="app">
