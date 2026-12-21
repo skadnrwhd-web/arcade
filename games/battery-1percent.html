@@ -95,15 +95,6 @@ button.ghost{background:transparent;color:var(--text);border:1px solid #3ef2ff88
 #sound{position:absolute;right:10px;bottom:10px;z-index:5;background:#070b18cc;border:1px solid var(--line);
   color:var(--text);border-radius:999px;width:40px;height:40px;font-size:18px;padding:0;cursor:pointer}
 
-/* ===== 다음 제작 투표 ===== */
-.vote{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
-.vote p{margin:0 0 10px;font-weight:700;word-break:keep-all}
-.vote button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #33427a;
-  background:#151e3d;color:var(--text);font-size:16px;cursor:pointer;text-align:left}
-.vote button.sel{border-color:var(--yellow);background:#2c2a45}
-.vote .small{color:var(--dim);font-size:13px;font-weight:400;margin:6px 0 0}
-.vote .vhead{font-size:18px;color:var(--neon);line-height:1.45}
-.vote .vpromise{display:block;font-size:15px;color:var(--yellow)}
 </style>
 </head>
 <body>
@@ -130,18 +121,6 @@ button.ghost{background:transparent;color:var(--text);border:1px solid #3ef2ff88
     </div>
     <button id="sound" aria-label="소리 켜기/끄기">🔊</button>
   </div>
-
-  <!-- 다음 제작 투표 (댓글 유도) -->
-  <section class="vote">
-    <!-- 머리말 두 줄: 날짜는 아래 스크립트의 VOTE 한 곳에서만 바꾸면 됨 -->
-    <p class="vhead"><span id="voteTitle">3호 소재 투표</span><span id="votePromise" class="vpromise"></span></p>
-    <p>3호는 뭘 만들까요? 번호를 골라 댓글에 남겨주세요 👇</p>
-    <button data-v="1">① 내 이름으로 30초 노래</button>
-    <button data-v="2">② 댓글 한 줄로 애니메이션</button>
-    <button data-v="3">③ 사진 한 장으로 게임 주인공</button>
-    <p class="small" id="picked">번호만 댓글로 찍어 주시면 돼요.</p>
-    <p class="small" id="voteNote">2호는 12/24 연말 결산 카드로 이미 정해져서 투표에 없어요.</p>
-  </section>
 </main>
 
 <script>
@@ -156,14 +135,6 @@ const RULE = {
   drainMs: 1000,     // 1초마다
   drain: 1,          // −1%
   graceMs: 3000      // [추가] 처음 3초는 절전 모드 (1%에서 시작하자마자 끝나지 않게)
-};
-
-// ===== 투표 문구 (날짜를 바꿀 땐 여기만 고치면 됨) =====
-// promiseDate: 3호 제작 날짜 (12/28은 사장님 12/18 14:23 승인). 빈 칸('')으로 두면 날짜 줄이 숨겨짐
-const VOTE = {
-  no: '3호',
-  promiseDate: '12/28',
-  fixedNo: '2호', fixedDate: '12/24', fixedName: '연말 결산 카드'
 };
 
 // ===== 화면 요소 =====
@@ -320,7 +291,7 @@ function end() {
     '<h2>' + title + '</h2>' +
     '<p>점수 ' + score + '점 · 최고 ' + best + '점</p>' +
     '<div class="record" id="record"></div>' +
-    '<p>기록을 댓글에 남겨주세요.<br>' + VOTE.no + ' 소재 투표도 아래에서 골라주세요 👇</p>' +
+    '<p>기록을 댓글에 남겨주세요.</p>' +
     '<div class="btns"><button class="start" id="again">다시 하기</button>' +
     '<button class="ghost" id="copy">기록 복사</button></div>';
   $('record').textContent = record;
@@ -356,17 +327,6 @@ document.addEventListener('visibilitychange', () => {
 // ===== 버튼 연결 =====
 $('start').onclick = start;
 $('sound').onclick = () => { soundOn = !soundOn; $('sound').textContent = soundOn ? '🔊' : '🔇'; };
-document.querySelectorAll('.vote button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.vote button').forEach(x => x.classList.remove('sel'));
-  b.classList.add('sel');
-  $('picked').textContent = '댓글에 이렇게 남겨주세요: "' + b.dataset.v + '번!"';
-});
-
-// 투표 머리말 채우기
-$('voteTitle').textContent = VOTE.no + ' 소재 투표';
-if (VOTE.promiseDate) $('votePromise').textContent = '1위는 ' + VOTE.promiseDate + '에 진짜 만듭니다';
-else $('votePromise').style.display = 'none';
-$('voteNote').textContent = VOTE.fixedNo + '는 ' + VOTE.fixedDate + ' ' + VOTE.fixedName + '로 이미 정해져서 투표에 없어요.';
 
 // 첫 화면 계기판
 bat = 1; score = 0; elapsed = 0; draw();
