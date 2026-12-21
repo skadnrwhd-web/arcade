@@ -20,14 +20,14 @@
 
   // 정책 8개: 연비용(코인/년) · 매립 감축(%p) · 도입한 해 행복 변화 · 세금 증가
   const POLICIES = [
-    { id: 'sep',     name: '분리배출',     cost: 110, cut: 15, hap: 2,   col: '#3b82f6', icon: 'bins' },
-    { id: 'compost', name: '음식물 퇴비화', cost: 250, cut: 20, hap: 1,   col: '#2fbf5f', icon: 'sprout' },
-    { id: 'recyc',   name: '재활용 센터',   cost: 450, cut: 30, hap: 3,   col: '#16a37f', icon: 'recycle' },
-    { id: 'nocup',   name: '일회용 금지',   cost: 60,  cut: 10, hap: -8,  col: '#ef6a3a', icon: 'nocup' },
-    { id: 'point',   name: '주민 포인트',   cost: 170, cut: 10, hap: 6,   col: '#f5b82e', icon: 'star' },
-    { id: 'upcy',    name: '업사이클 공장', cost: 360, cut: 15, hap: 4,   col: '#8b5cf6', icon: 'factory' },
-    { id: 'tax',     name: '세금 인상',     cost: 0,   cut: 0,  hap: -10, col: '#64748b', icon: 'tax', tax: 300 },
-    { id: 'incin',   name: '소각장',       cost: 550, cut: 55, hap: -30, col: '#e2483a', icon: 'fire', warn: true },
+    { id: 'sep',     name: '분리배출', short: '분리배출',     cost: 110, cut: 15, hap: 2,   col: '#3b82f6', icon: 'bins' },
+    { id: 'compost', name: '음식물 퇴비화', short: '퇴비화', cost: 250, cut: 20, hap: 1,   col: '#2fbf5f', icon: 'sprout' },
+    { id: 'recyc',   name: '재활용 센터', short: '재활용',   cost: 450, cut: 30, hap: 3,   col: '#16a37f', icon: 'recycle' },
+    { id: 'nocup',   name: '일회용 금지', short: '일회용',   cost: 60,  cut: 10, hap: -8,  col: '#ef6a3a', icon: 'nocup' },
+    { id: 'point',   name: '주민 포인트', short: '포인트',   cost: 170, cut: 10, hap: 6,   col: '#f5b82e', icon: 'star' },
+    { id: 'upcy',    name: '업사이클 공장', short: '업사이클', cost: 360, cut: 15, hap: 4,   col: '#8b5cf6', icon: 'factory' },
+    { id: 'tax',     name: '세금 인상', short: '세금',     cost: 0,   cut: 0,  hap: -10, col: '#64748b', icon: 'tax', tax: 300 },
+    { id: 'incin',   name: '소각장', short: '소각장',       cost: 550, cut: 55, hap: -30, col: '#e2483a', icon: 'fire', warn: true },
   ];
   const BY_ID = {}; POLICIES.forEach(p => { BY_ID[p.id] = p; });
   // 한글 이름으로도 찾을 수 있게(자동 재생 주소용)
@@ -106,7 +106,7 @@
     const y = st.history.length ? st.history[st.history.length - 1].year : st.year;
     const h = Math.round(st.happy), p = Math.round(st.pop);
     switch (st.over) {
-      case 'win': return { title: '성공! 쓰레기 0톤', line: `${y}년 만에 쓰레기 0, 주민 ${p}명이 웃으며 살아요` };
+      case 'win': return { title: '성공! 쓰레기 0톤', line: `${y}년 만에 쓰레기 0톤, 주민 ${p}명이 웃으며 살아요` };
       case 'collapse': {
         const line = h < 50 && p < 80 ? `행복 ${h}·주민 ${p}명, 마을이 무너졌어요` : h < 50 ? `행복이 ${h}뿐이라 마을이 무너졌어요` : `주민이 ${p}명만 남아 마을이 무너졌어요`;
         return { title: '쓰레기 0톤, 그런데…', line };
@@ -968,7 +968,7 @@
     upcy: [9.5, 15.4], tax: [23.6, 22.6], incin: [20.5, 9.5] };
   // 도입한 해 주민 한마디
   const REACT = {
-    sep: ['통이 세 개로 늘었어요', 1], compost: ['음식물이 거름이 돼요', 1], recyc: ['분리해서 내니 뿌듯해요', 1],
+    sep: ['통이 세 개로 늘었어요', 1], compost: ['음식물이 거름이 돼요', 1], recyc: ['버릴 게 확 줄었어요', 1],
     nocup: ['컵 들고 다니기 불편해요…', 0], point: ['포인트 모으는 재미!', 1], upcy: ['헌 물건이 새 물건으로!', 1],
     tax: ['세금이 올랐네요…', 0], incin: ['연기 냄새가 나요…', 0],
   };
@@ -1012,7 +1012,7 @@
   }
   function busy(ui) { return ui.prev && ui.now - ui.tweenT0 < TWEEN; }
   function nextYear(ui) {
-    if (ui.screen !== 'play' || busy(ui)) return;
+    if (ui.screen !== 'play' || busy(ui) || ui.st.over) return;
     const before = ui.st, pid = ui.sel, st = S.step(before, pid);
     const h = st.history[st.history.length - 1];
     ui.prev = before; ui.st = st; ui.tweenT0 = ui.now; ui.sel = null; ui.sheetTarget = 0; ui.check = null;
@@ -1146,6 +1146,11 @@
     }
   }
 
+  // 주어진 폭에 맞게 글씨를 줄여 씀(최소 24)
+  function fitText(x, text, X, Y, maxW, size, weight) {
+    x.font = f(weight, size); while (x.measureText(text).width > maxW && size > 24) { size--; x.font = f(weight, size); }
+    x.textBaseline = 'middle'; x.fillText(text, X, Y); x.textBaseline = 'alphabetic';
+  }
   // 정책 한 장의 효과 글
   function effects(p) {
     const a = [];
@@ -1199,9 +1204,9 @@
     if (p) { x.fillStyle = mix(p.col, '#ffffff', 0.86); x.fill(); x.strokeStyle = '#ffcf4a'; x.lineWidth = 4; x.stroke();
       A.cardIcon(x, p.icon, bx + 62, by + bh / 2, p.col);
       x.fillStyle = '#1d2333'; x.font = f(900, 38); x.textBaseline = 'middle'; x.fillText(p.name, bx + 118, by + 38);
-      chips(x, effects(p), bx + 118, by + 66, 22, false);
-      const c = preview(st, ui.sel); x.font = f(800, 24); x.fillStyle = c < 0 ? '#c0392b' : '#4b5563';
-      x.fillText(c < 0 ? `코인이 모자라요 (${c.toLocaleString('en-US')})` : `매년 ${p.cost}코인 · 올해 끝 코인 ${c.toLocaleString('en-US')}`, bx + 118, by + 124);
+      chips(x, effects(p), bx + 118, by + 60, 27, false);
+      const c = preview(st, ui.sel); x.fillStyle = c < 0 ? '#c0392b' : '#4b5563';
+      fitText(x, c < 0 ? `코인이 모자라요 (${c.toLocaleString('en-US')})` : `매년 ${p.cost}코인 · 올해 끝 코인 ${c.toLocaleString('en-US')}`, bx + 118, by + 128, bw - 130, 30, 800);
       x.textBaseline = 'alphabetic';
     } else {
       x.fillStyle = 'rgba(255,255,255,0.08)'; x.fill(); x.setLineDash([12, 10]); x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 3; x.stroke(); x.setLineDash([]);
@@ -1209,8 +1214,8 @@
       x.fillStyle = '#ffffff'; x.font = f(900, 40); x.textBaseline = 'middle';
       if (left > 0) { ell(x, bx + 58, by + 56, 24, 24, '#ffcf4a'); x.fillStyle = '#3a2500'; x.fillRect(bx + 46, by + 53, 24, 6); x.fillRect(bx + 55, by + 44, 6, 24); x.fillStyle = '#ffffff'; }
       x.fillText(left > 0 ? '올해 정책 고르기' : '정책을 다 썼어요', bx + (left > 0 ? 96 : 34), by + 56);
-      x.font = f(700, 25); x.fillStyle = 'rgba(255,255,255,0.7)';
-      x.fillText(left > 0 ? `남은 정책 ${left}장 · 안 고르면 그냥 1년 지나가요` : '다음 해를 눌러 지켜보세요', bx + 34, by + 106);
+      x.fillStyle = 'rgba(255,255,255,0.75)';
+      fitText(x, left > 0 ? `남은 정책 ${left}장 · 안 고르면 그냥 1년 지나가요` : '다음 해를 눌러 지켜보세요', bx + 34, by + 108, bw - 50, 30, 700);
       x.textBaseline = 'alphabetic';
     }
     hit(ui, bx, by, bw, bh, 'open');
@@ -1250,12 +1255,12 @@
       let ns = 32; x.font = f(900, ns); while (x.measureText(p.name).width > cw2 - 14 && ns > 24) { ns--; x.font = f(900, ns); }
       x.fillStyle = '#1d2333'; x.textAlign = 'center'; x.fillText(p.name, X + cw2 / 2, yy + 94);
       iconChips(x, p, X + cw2 / 2, yy + 106);
-      x.fillStyle = '#4b5563'; x.font = f(800, 25); x.fillText(p.cost ? `매년 ${p.cost}코인` : '비용 없음', X + cw2 / 2, yy + 180);
+      x.fillStyle = '#4b5563'; x.font = f(800, 30); x.fillText(p.cost ? `매년 ${p.cost}코인` : '비용 없음', X + cw2 / 2, yy + 184);
       x.textAlign = 'left';
       if (on) {
         rrect(x, X, yy, cw2, ch, 22); x.fillStyle = 'rgba(20,28,50,0.5)'; x.fill();
-        x.font = f(900, 24); const ow = x.measureText('운영 중').width + 28;
-        rrect(x, X + 10, yy + 10, ow, 36, 18); x.fillStyle = '#1f8f4a'; x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('운영 중', X + 24, yy + 29); x.textBaseline = 'alphabetic';
+        x.font = f(900, 30); const ow = x.measureText('운영 중').width + 30;
+        rrect(x, X + 8, yy + 8, ow, 44, 22); x.fillStyle = '#1f8f4a'; x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('운영 중', X + 23, yy + 31); x.textBaseline = 'alphabetic';
       }
       if (sel) { ell(x, X + cw2 - 14, yy + 12, 22, 22, '#ffcf4a'); x.strokeStyle = '#3a2500'; x.lineWidth = 5; x.lineCap = 'round';
         x.beginPath(); x.moveTo(X + cw2 - 24, yy + 12); x.lineTo(X + cw2 - 16, yy + 20); x.lineTo(X + cw2 - 3, yy + 4); x.stroke(); }
@@ -1298,8 +1303,8 @@
     let size = 40; x.font = f(900, size); while (x.measureText(res.line).width > W - 60 && size > 28) { size -= 2; x.font = f(900, size); }
     x.textAlign = 'center'; x.fillStyle = good ? '#7df0a2' : '#ff9a8a'; x.fillText(res.line, W / 2, y0 + 160);
     const last = st.history[st.history.length - 1];
-    x.font = f(700, 29); x.fillStyle = 'rgba(255,255,255,0.82)';
-    x.fillText(`${last.year}년차 · 매립장 ${Math.max(0, st.rem).toFixed(1)}톤 남음 · 행복 ${Math.round(st.happy)} · 주민 ${Math.round(st.pop)}명`, W / 2, y0 + 206);
+    x.fillStyle = 'rgba(255,255,255,0.85)';
+    fitText(x, `${last.year}년차 · 매립장 남은 자리 ${Math.max(0, st.rem).toFixed(1)}톤 · 행복 ${Math.round(st.happy)} · 주민 ${Math.round(st.pop)}명`, W / 2, y0 + 208, W - 50, 31, 700);
     x.textAlign = 'left';
     // 고른 정책 순서
     
@@ -1309,10 +1314,10 @@
     picks.forEach((h, i) => {
       const p = S.BY_ID[h.policy], X = W / 2 - (n * pw + (n - 1) * 10) / 2 + i * (pw + 10), Y = y0 + 236;
       rrect(x, X, Y, pw, 112, 18); x.fillStyle = mix(p.col, '#ffffff', 0.85); x.fill();
-      x.save(); x.translate(X + pw / 2, Y + 36); x.scale(0.68, 0.68); A.cardIcon(x, p.icon, 0, 0, p.col); x.restore();
-      let s2 = 24; x.font = f(900, s2); while (x.measureText(p.name).width > pw - 10 && s2 > 16) { s2--; x.font = f(900, s2); }
-      x.fillStyle = '#1d2333'; x.textAlign = 'center'; x.fillText(p.name, X + pw / 2, Y + 84);
-      x.fillStyle = '#6b7280'; x.font = f(800, 20); x.fillText(`${h.year}년`, X + pw / 2, Y + 104); x.textAlign = 'left';
+      x.save(); x.translate(X + pw / 2, Y + 30); x.scale(0.6, 0.6); A.cardIcon(x, p.icon, 0, 0, p.col); x.restore();
+      const nm = p.short || p.name; let s2 = 30; x.font = f(900, s2); while (x.measureText(nm).width > pw - 8 && s2 > 22) { s2--; x.font = f(900, s2); }
+      x.fillStyle = '#1d2333'; x.textAlign = 'center'; x.fillText(nm, X + pw / 2, Y + 78);
+      x.fillStyle = '#4b5563'; x.font = f(800, 27); x.fillText(`${h.year}년`, X + pw / 2, Y + 105); x.textAlign = 'left';
     });
     button(x, ui, W / 2 - 220, y0 + 372, 440, 100, '다시 하기', { id: 'again', act: 'again', size: 44 });
   }
@@ -1407,7 +1412,7 @@
     if (!auto || now < auto.next) return;
     const sp = auto.sp, later = s => { auto.next = now + s / sp; };
     if (ui.screen === 'title') { ZeroApp.doAct(ui, 'start'); later(1.0); return; }
-    if (ui.screen === 'end') { auto = null; return; }
+    if (ui.screen === 'end' || ui.st.over) { auto = null; return; }   // 게임이 끝나면 자동 재생도 멈춤(결과 화면은 저절로 뜸)
     if (ui.prev && now - ui.tweenT0 < 1.3) return;           // 넘어가는 중
     if (ui.check) { later(0.4); return; }                       // 점검 화면 보는 중
     const pid = auto.list[ui.st.year - 1];
