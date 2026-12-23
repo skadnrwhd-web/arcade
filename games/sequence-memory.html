@@ -1,1 +1,49 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>캐릭터 순서 기억</title><style>body{margin:0;font-family:sans-serif;background:radial-gradient(900px 600px at 50% -10%,#1e3a8a,#0b1020 60%);color:#fff;text-align:center}h1{margin:24px 0 8px}.grid{display:grid;grid-template-columns:repeat(3,96px);gap:12px;justify-content:center;margin:24px}.cell{height:96px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:0 0 18px rgba(59,130,246,.5);border:0;cursor:pointer;font-size:52px;transition:.15s}.cell.on{background:#facc15;transform:scale(1.12)}button.start{padding:12px 28px;border-radius:999px;border:0;background:#22c55e;color:#fff;font-size:18px;font-weight:800}</style></head><body><h1>캐릭터 순서 기억</h1><p id="msg">시작을 누르세요</p><div class="grid" id="grid"></div><button class="start" onclick="start()">시작</button><script>const chars=['🐶','🐱','🐰','🦊','🐼','🐸','🐵','🦁','🐷'];let seq=[],input=[],level=0,lock=true;const grid=document.getElementById('grid'),msg=document.getElementById('msg');chars.forEach((c,i)=>{let b=document.createElement('button');b.className='cell';b.textContent=c;b.onclick=()=>tap(i);grid.appendChild(b)});function flash(i){grid.children[i].classList.add('on');setTimeout(()=>grid.children[i].classList.remove('on'),350)}function start(){seq=[];level=0;next()}function next(){level++;input=[];lock=true;seq.push(Math.floor(Math.random()*9));msg.textContent=level+'단계: 순서를 보세요';seq.forEach((v,i)=>setTimeout(()=>flash(v),600*i+400));setTimeout(()=>{lock=false;msg.textContent='따라 누르세요'},600*seq.length+400)}function tap(i){if(lock)return;flash(i);input.push(i);if(input[input.length-1]!==seq[input.length-1]){msg.textContent='틀렸어요. '+(level-1)+'단계까지 성공';lock=true;return}if(input.length===seq.length){msg.textContent='성공!';setTimeout(next,800)}}</script></body></html>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>네온 순서 기억 | UJ ARCADE</title>
+<meta name="description" content="빛나는 순서를 외워 그대로 눌러 보세요. 단계가 오를수록 한 칸씩 늘어납니다. 설치 없이 무료.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;background:radial-gradient(900px 600px at 50% -10%,#1e3a8a,#0b1020 60%);color:#fff;text-align:center;padding:20px 16px 32px}
+a{color:#93c5fd}.top{display:flex;justify-content:space-between;max-width:460px;margin:0 auto;font-size:14px}
+h1{margin:14px 0 4px;font-size:34px;letter-spacing:-.02em}.sub{margin:0;color:#cbd5e1}
+.stats{display:flex;gap:10px;justify-content:center;margin:18px 0 6px}.stat{background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:8px 18px;min-width:96px}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:#cbd5e1}
+#msg{min-height:28px;font-size:19px;font-weight:800;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(3,min(27vw,104px));gap:12px;justify-content:center}
+.cell{aspect-ratio:1;border-radius:22px;border:2px solid #ffffff2a;cursor:pointer;opacity:.32;transition:opacity .12s,transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.cell.on{opacity:1;transform:scale(1.07);box-shadow:0 0 34px currentColor}
+.cell.bad{animation:shake .35s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dots{min-height:14px;margin:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#475569;margin:0 3px}.dot.done{background:#22c55e}
+button.start{padding:14px 38px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-size:19px;font-weight:900;cursor:pointer}
+.row{margin-top:14px;display:flex;gap:10px;justify-content:center}.ghost{padding:10px 18px;border-radius:999px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer}
+.foot{margin-top:22px;color:#94a3b8;font-size:13px;line-height:1.7}
+</style></head><body>
+<div class="top"><a href="../">← UJ ARCADE 홈</a><span>설치 없이 · 무료 · 광고 없음</span></div>
+<h1>🧠 네온 순서 기억</h1><p class="sub">빛나는 순서를 외워 그대로 눌러 보세요. 한 단계마다 한 칸씩 늘어납니다.</p>
+<div class="stats"><div class="stat"><b id="level">0</b><span>지금 단계</span></div><div class="stat"><b id="best">0</b><span>내 최고 기록</span></div></div>
+<p id="msg" aria-live="polite">시작을 누르세요. 대부분 7~9단계에서 막힙니다.</p>
+<div class="grid" id="grid"></div><div class="dots" id="dots"></div>
+<button class="start" id="startBtn" onclick="start()">▶ 시작</button>
+<div class="row"><button class="ghost" id="soundBtn" onclick="toggleSound()">🔊 소리 켜짐</button><button class="ghost" onclick="share()">기록 공유하기</button></div>
+<p class="foot">키보드 1~9로도 누를 수 있어요.<br>새 게임은 AI 채널에서 먼저 공개합니다.</p>
+<script>
+const colors=['#ef4444','#f97316','#facc15','#22c55e','#14b8a6','#38bdf8','#6366f1','#a855f7','#ec4899'];
+const notes=[262,294,330,349,392,440,494,523,587];
+let seq=[],input=[],level=0,lock=true,sound=true,audio=null,playing=false;
+const grid=document.getElementById('grid'),msg=document.getElementById('msg'),dots=document.getElementById('dots');
+let best=+localStorage.getItem('uj-sequence-best')||0;
+document.getElementById('best').textContent=best;
+for(let i=0;i<9;i++){let b=document.createElement('button');b.className='cell';b.style.background=colors[i];b.style.color=colors[i];b.setAttribute('aria-label',(i+1)+'번 칸');b.onclick=()=>tap(i);grid.appendChild(b)}
+function tone(i){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=notes[i];o.type='sine';g.gain.setValueAtTime(.18,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.32);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.34)}catch(e){}}
+function flash(i,ms=340){let c=grid.children[i];c.classList.add('on');tone(i);setTimeout(()=>c.classList.remove('on'),ms)}
+function drawDots(){dots.innerHTML=seq.map((_,i)=>'<span class="dot'+(i<input.length?' done':'')+'"></span>').join('')}
+function start(){seq=[];level=0;playing=true;document.getElementById('startBtn').textContent='↻ 처음부터 다시';next()}
+function next(){level++;input=[];lock=true;seq.push(Math.floor(Math.random()*9));document.getElementById('level').textContent=level;msg.textContent=level+'단계 — 순서를 보세요 👀';drawDots();let step=Math.max(330,620-level*28);seq.forEach((v,i)=>setTimeout(()=>flash(v,step*.62),step*i+450));setTimeout(()=>{if(!playing)return;lock=false;msg.textContent='이제 따라 누르세요 👆'},step*seq.length+450)}
+function grade(n){return n>=13?'기억력 마스터 🏆':n>=10?'상위권 기억력 🔥':n>=7?'평균 이상이에요 👍':n>=4?'조금만 더 하면 평균!':'몸풀기 완료, 한 번 더!'}
+function tap(i){if(lock||!playing)return;flash(i,220);input.push(i);drawDots();
+ if(input[input.length-1]!==seq[input.length-1]){lock=true;playing=false;grid.children[i].classList.add('bad');let done=level-1;if(done>best){best=done;localStorage.setItem('uj-sequence-best',best);document.getElementById('best').textContent=best}msg.textContent='틀렸어요! '+done+'단계까지 성공 — '+grade(done);document.getElementById('startBtn').textContent='▶ 다시 도전';return}
+ if(input.length===seq.length){lock=true;msg.textContent='성공! 🎉';setTimeout(()=>{if(playing)next()},750)}}
+function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'🔊 소리 켜짐':'🔇 소리 꺼짐'}
+function share(){let t='UJ ARCADE 네온 순서 기억, 내 최고 기록 '+best+'단계! 몇 단계까지 가세요? https://skadnrwhd-web.github.io/arcade/games/sequence-memory.html';if(navigator.share)navigator.share({title:'네온 순서 기억',text:t});else{navigator.clipboard&&navigator.clipboard.writeText(t);msg.textContent='공유 문구를 복사했어요 📋'}}
+addEventListener('keydown',e=>{let n=+e.key;if(n>=1&&n<=9)tap(n-1)});
+</script></body></html>
