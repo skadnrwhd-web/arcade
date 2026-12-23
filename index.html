@@ -72,14 +72,6 @@ h1,h2,h3{margin:0; line-height:1.15; letter-spacing:-.025em; text-wrap:balance}
 .lang-tip button{border:0; background:none; color:inherit; padding:8px 12px; font-size:16px}
 @media (max-width:760px){ .menu a.l{display:none} }
 
-/* hero */
-.hero{position:relative; overflow:hidden; padding:150px 0 90px; background:radial-gradient(900px 500px at 15% 0%, rgba(143,107,255,.28), transparent 60%), radial-gradient(900px 520px at 90% 20%, rgba(255,77,141,.2), transparent 60%), var(--bg)}
-#fx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
-.hero .in{position:relative; z-index:1; max-width:820px}
-.hero h1{font-size:clamp(42px,7.4vw,88px); margin:18px 0 20px; letter-spacing:-.04em}
-.hero h1 em{font-style:normal; background:linear-gradient(90deg,var(--pink),var(--yellow) 50%,var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
-.hero p{font-size:19px; color:var(--body); max-width:52ch; margin:0 0 30px}
-.cta{display:flex; flex-wrap:wrap; gap:12px}
 .pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:36px; font-size:13px; color:var(--body)}
 .pills span{border:1px solid var(--line); border-radius:999px; padding:5px 13px; background:rgba(255,255,255,.03)}
 .pills b{color:var(--lime)}
@@ -87,6 +79,18 @@ h1,h2,h3{margin:0; line-height:1.15; letter-spacing:-.025em; text-wrap:balance}
 .social a{border:1px solid var(--line); border-radius:999px; padding:5px 13px; background:rgba(255,255,255,.03); color:var(--body)}
 .social a:hover{color:#fff; border-color:var(--cyan)}
 
+/* 첫 화면: 한 줄 제목 아래에 바로 게임 */
+main{background:radial-gradient(900px 420px at 10% 0%,rgba(143,107,255,.2),transparent 65%) no-repeat, radial-gradient(900px 420px at 95% 380px,rgba(255,77,141,.14),transparent 65%) no-repeat}
+.hero{padding:84px 0 0}
+.hero .in{display:flex; align-items:center; gap:6px 18px}
+.hero h1{font-size:28px; letter-spacing:-.03em; white-space:nowrap}
+.hero h1 em{font-style:normal; background:linear-gradient(90deg,var(--pink),var(--yellow) 50%,var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.hero p{flex:1; min-width:0; margin:0; font-size:15px; color:var(--body)}
+.hero .btn{padding:8px 15px; font-size:13.5px; white-space:nowrap}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+#more{padding:0 0 56px}
+#more .wrap{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+#more .pills,#more .social,#more .inst{margin:0}
 .sec{padding:84px 0}
 .dash{display:grid; grid-template-columns:1fr 1fr; gap:16px}
 @media (max-width:760px){ .dash{grid-template-columns:1fr} }
@@ -278,6 +282,15 @@ footer a:hover{color:#fff}
 .frame{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:#000; height:min(68vh,640px); user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
 .frame iframe{width:100%; height:100%; border:0; display:block; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
 .c-title{margin:22px 2px 10px; font-size:17px}
+.next{margin:18px 2px 0}
+#player .next{order:2; margin:16px 14px 0}
+.next h4{margin:0 0 10px; font-size:17px}
+.next-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.next-row button{display:flex; align-items:center; gap:10px; min-width:0; padding:8px; border:1px solid var(--line); border-radius:16px; background:var(--bg2); text-align:left; font-weight:800; font-size:14px; line-height:1.3}
+.next-row button:hover{border-color:var(--cyan)}
+.next-row .cover{flex:none; width:52px; height:52px; border-radius:12px}
+.next-row .cover svg{position:absolute; left:50%; top:50%; width:138%; height:auto; transform:translate(-50%,-50%)}
+@media (max-width:700px){ .next-row button{flex-direction:column; text-align:center; font-size:12.5px; gap:6px} }
 .thread{min-height:60px}
 .thread-box{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:22px}
 .c-hint{margin:10px 2px 0; font-size:13.5px; color:var(--muted)}
@@ -323,7 +336,7 @@ footer a:hover{color:#fff}
 .rv{opacity:0; transform:translateY(18px); transition:opacity .6s, transform .6s}
 .rv.in-view{opacity:1; transform:none}
 @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .rv{opacity:1; transform:none; transition:none} .btn,.game,.cardb{transition:none} .numb.bad{animation:none} }
-@media (max-width:600px){ .sec{padding:64px 0} .hero{padding:120px 0 64px} }
+@media (max-width:600px){ .sec{padding:64px 0} }
 
 /* ⚔️ 친구 점수 도전장 안내 띠 (화면 맨 위, 닫기 가능) */
 #chalBar{position:fixed; left:0; right:0; top:0; z-index:2147480000; display:none; align-items:center; gap:9px; padding:calc(env(safe-area-inset-top) + 9px) 10px 9px 14px;
@@ -346,22 +359,6 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
 #pChal,#mChal{background:rgba(255,255,255,.07); border:1px solid var(--line); color:var(--ink)}
 #pChal:hover,#mChal:hover{border-color:var(--pink)}
 @media (max-width:700px){ #pChal .ct, #mChal .ct{display:none} }
-/* 휴대폰 첫 화면: 소개를 줄여 게임이 바로 보이게 */
-@media (max-width:600px){
-  .hero{padding:78px 0 20px}
-  .hero h1{font-size:34px; margin:8px 0}
-  .hero p{font-size:14px; line-height:1.55; margin:0 0 14px}
-  .hero .eyebrow{font-size:11px}
-  .hero .cta{gap:8px}
-  .hero .cta .btn{padding:10px 18px; font-size:14px}
-  .hero .cta a.btn.line, .hero .pills, .hero #qrBtn{display:none}
-}
-/* 새로 나온 게임 줄, 분류 버튼 */
-#newest{padding:28px 0 8px}
-#newest h2{font-size:20px; margin:0 0 12px}
-#newest .grid.five{grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 8px; padding:16px 12px; border-radius:26px}
-@media (min-width:700px){ #newest .grid.five{grid-template-columns:repeat(6,minmax(0,1fr))} }
-@media (max-width:699px){ #newest .grid.five .game:nth-child(n+5){display:none} }
 .cats{display:flex; flex-wrap:wrap; gap:8px; margin:-14px 0 16px}
 .cats button{border:1px solid var(--line); background:none; color:var(--body); border-radius:999px; padding:8px 14px; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer}
 .cats button[aria-pressed="true"]{background:#fff; border-color:#fff; color:var(--bg)}
@@ -375,6 +372,42 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
 .gempty{margin:4px 0 20px; color:var(--body); font-weight:700}
 @media (max-width:520px){ .gsearch{flex-basis:100%} }
 #games .grid.five .game[hidden]{display:none}
+/* 게임 칸: 그림 위에 이름. 최근 게임 2개(.big)는 큰 칸 */
+#games{padding:16px 0 28px}
+.bar{display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px}
+.bar .cats{margin:0}
+.bar .gtools{margin:0; flex:1 1 380px; flex-wrap:nowrap}
+.bar .gsort>span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.bar .gsearch{flex:1 1 0; min-width:0; padding:6px 14px}
+.bar .gsort select{padding:7px 10px}
+#games .grid.five{grid-template-columns:repeat(9,minmax(0,1fr)); grid-auto-flow:dense; gap:12px; padding:0; background:none; border:0; border-radius:0; backdrop-filter:none; justify-items:stretch}
+#games .game{position:relative; max-width:none; aspect-ratio:1; border-radius:18px; overflow:hidden; opacity:1; transform:none}
+#games .game .cover{position:absolute; inset:0; height:100%; aspect-ratio:auto; border-radius:18px}
+#games .game:hover .cover,#games .game:focus-visible .cover{transform:none; box-shadow:inset 0 0 0 3px #fff}
+#games .cover svg{top:36%; width:114%}
+#games .game .b{position:absolute; inset:auto 0 0; padding:14px 7px 8px; justify-content:flex-end; background:linear-gradient(transparent,rgba(5,6,14,.86) 45%)}
+#games .game h3{font-size:12.5px; line-height:1.22}
+#games .game.big{grid-column:span 2; grid-row:span 2}
+#games .game.big .cover svg{top:41%; width:126%}
+#games .game.big .b{padding:30px 14px 16px}
+#games .game.big h3{font-size:21px}
+#games .game.big::after{content:"NEW"; position:absolute; left:12px; top:12px; padding:3px 11px; border-radius:999px; background:var(--yellow); color:var(--card); font-weight:900; font-size:13px}
+@media (max-width:1039px){ #games .grid.five{grid-template-columns:repeat(6,minmax(0,1fr))} }
+@media (max-width:699px){
+  .hero{padding-top:80px}
+  .hero .in{justify-content:space-between}
+  .hero h1{font-size:clamp(17px,5.8vw,24px)} html[lang=en] .hero h1{font-size:clamp(14px,4.3vw,20px)}
+  .hero p{display:none}
+  .hero .btn{padding:7px 13px; font-size:12.5px}
+  .bar .cats{flex:0 0 calc(100% + 40px); min-width:0; margin:0 -20px; padding:0 20px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+  .bar .cats button{white-space:nowrap}
+  .bar .gtools{flex:0 0 100%; min-width:0}
+  .bar .gsort:last-child{display:none}
+  #games .grid.five{grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  #games .game.big h3{font-size:19px}
+  #more #qrBtn{display:none}
+}
+@media (max-width:359px){ .hero .in{flex-wrap:wrap} #games .game h3{font-size:11px; -webkit-line-clamp:3} #games .game .b{padding:10px 4px 6px} #games .game.big h3{font-size:17px} }
 </style>
 <script>
 /* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
@@ -415,55 +448,17 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
 
 <main id="top">
 <section class="hero" id="hero">
-  <canvas id="fx" aria-hidden="true"></canvas>
-  <div class="wrap"><div class="in">
-    <span class="eyebrow" data-i="h_eb">설치 없이 · 무료 · 광고 없음</span>
+  <div class="wrap in">
     <h1><span data-i="h1a">열자마자</span> <em data-i="h1b">바로 한 판</em></h1>
     <p data-i="h_p">AI와 함께 만든 브라우저 게임을 모았습니다. 휴대폰이든 PC든 주소만 열면 됩니다.</p>
-    <div class="cta">
-      <a class="btn play" href="#games">▶ <span data-i="c1">지금 플레이</span></a>
-      <a class="btn line" href="#board" data-i="c2">게시판 가기</a>
-      <button class="btn kakao" id="heroShare" type="button" data-share></button>
-    </div>
-    <div class="inst" id="instRow" hidden>
-      <button class="btn line sm" id="installBtn" type="button"><span data-i="inst">📲 홈 화면에 앱처럼 추가</span></button>
-      <p class="inst-hint" id="installHint" hidden data-i="inst_h">화면 아래의 공유 버튼(⬆)을 누르고 ‘홈 화면에 추가’를 선택하세요.</p>
-    </div>
-    <div class="pills">
-      <span data-i="p2">휴대폰·PC 모두 지원</span>
-      <span data-i="p3">로그인 없는 게시판</span>
-      <span id="visitPill" hidden>👥 <b id="visitN"></b> <span data-i="vis">명 방문</span></span>
-    </div>
-    <div class="social">
-      <a href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener" data-i="so_yt">유튜브에서 만드는 과정 보기</a>
-      <a href="https://www.tiktok.com/@ai.lab.kr" target="_blank" rel="noopener" data-i="so_tt">틱톡에서 1분 AI 팁 보기</a>
-    </div>
-  </div></div>
-</section>
-
-<section id="newest" aria-labelledby="newestH">
-  <div class="wrap">
-    <h2 id="newestH" data-i="nw_h">🆕 새로 나온 게임</h2>
-    <div class="grid five" id="newGrid"></div>
-  </div>
-</section>
-
-<section class="sec alt" id="picks" style="border-top:1px solid var(--line)">
-  <div class="wrap">
-    <div class="sec-head rv">
-      <div><span class="eyebrow" data-i="pk_eb">Today's picks</span><h2 data-i="pk_h">🎯 오늘의 픽</h2></div>
-      <p data-i="pk_p">오늘의 추천 셋입니다(방문자가 올린 게임도 하나 들어갑니다). 매일 자동으로 바뀌어서, 올 때마다 다른 게임을 만날 수 있어요.</p>
-    </div>
-    <div class="grid three" id="pickGrid"></div>
+    <button class="btn kakao" id="heroShare" type="button" data-share></button>
   </div>
 </section>
 
 <section class="sec" id="games">
   <div class="wrap">
-    <div class="sec-head rv">
-      <div><span class="eyebrow" data-i="s2_eb">Games</span><h2 data-i="s2_h">직접 만든 게임</h2></div>
-      <p data-i="s2_p">누르면 이 사이트 안에서 바로 열립니다. 게임마다 댓글을 남길 수 있습니다.</p>
-    </div>
+    <h2 class="sr" data-i="s2_h">직접 만든 게임</h2>
+    <div class="bar">
     <div class="cats" id="cats" role="group" aria-label="게임 분류">
       <button type="button" data-cat="all" aria-pressed="true" data-i="ct_all">전체</button>
       <button type="button" data-cat="puzzle" aria-pressed="false" data-i="ct_puz">퍼즐</button>
@@ -475,6 +470,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
       <label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gameSearch" placeholder="게임 이름으로 검색" aria-label="게임 검색" autocomplete="off"></label>
       <label class="gsort"><span data-i="gt_sort">정렬</span> <select id="gameSort" aria-label="게임 정렬"><option value="default" data-i="gt_def">기본순</option><option value="popular" data-i="gt_pop">인기순</option><option value="name" data-i="gt_name">이름순</option></select></label>
       <label class="gsort"><span data-i="gt_genre">장르</span> <select id="gameGenre" aria-label="장르 필터"><option value="all" data-i="gt_all">전체 장르</option></select></label>
+    </div>
     </div>
     <p class="gempty" id="gameEmpty" hidden data-i="gt_none">검색 결과가 없습니다.</p>
     <div class="grid five">
@@ -758,6 +754,35 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
   </div>
 </section>
 
+
+<section id="more">
+  <div class="wrap">
+    <div class="inst" id="instRow" hidden>
+      <button class="btn line sm" id="installBtn" type="button"><span data-i="inst">📲 홈 화면에 앱처럼 추가</span></button>
+      <p class="inst-hint" id="installHint" hidden data-i="inst_h">화면 아래의 공유 버튼(⬆)을 누르고 ‘홈 화면에 추가’를 선택하세요.</p>
+    </div>
+    <div class="pills">
+      <span data-i="p2">휴대폰·PC 모두 지원</span>
+      <span data-i="p3">로그인 없는 게시판</span>
+      <span id="visitPill" hidden>👥 <b id="visitN"></b> <span data-i="vis">명 방문</span></span>
+    </div>
+    <div class="social">
+      <a href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener" data-i="so_yt">유튜브에서 만드는 과정 보기</a>
+      <a href="https://www.tiktok.com/@ai.lab.kr" target="_blank" rel="noopener" data-i="so_tt">틱톡에서 1분 AI 팁 보기</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="picks" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="eyebrow" data-i="pk_eb">Today's picks</span><h2 data-i="pk_h">🎯 오늘의 픽</h2></div>
+      <p data-i="pk_p">오늘의 추천 셋입니다(방문자가 올린 게임도 하나 들어갑니다). 매일 자동으로 바뀌어서, 올 때마다 다른 게임을 만날 수 있어요.</p>
+    </div>
+    <div class="grid three" id="pickGrid"></div>
+  </div>
+</section>
+
 <section class="sec alt" id="dash">
   <div class="wrap">
     <div class="sec-head rv">
@@ -887,6 +912,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
     </div>
     <p class="p-play" id="pPlay" hidden></p>
     <div class="frame" id="pFrame"></div>
+    <div class="next" id="pNext"><h4 data-i="nx_h">다음 게임은 어때요?</h4><div class="next-row" id="pNextRow"></div></div>
     <h4 class="c-title" data-i="c_title">댓글</h4>
     <div class="thread" id="pThread"></div>
     <p class="c-hint" data-i="c_hint">로그인 없이 별명만 적으면 쓸 수 있습니다. 쓴 글은 누구나 볼 수 있고 고칠 수 없으니, 이름·연락처 같은 개인정보는 적지 마세요.</p>
@@ -952,7 +978,7 @@ t_trap:"Neon Trap Dash",f_trap_p:"The way to an ordinary-looking exit betrays yo
  w2h:"Play and fix",w2p:"Play it, say what feels off, and the AI fixes it. Repeat.",
  w3h:"Publish",w3p:"Finished games go online for anyone to play, with the process shared in posts and videos.",
  ft:"Games made with AI. Your best scores stay in this browser. Nicknames and scores you submit to a leaderboard are stored on a server and visible to everyone.",
- ft_about:"About & contact",ft_priv:"Privacy",so_yt:"Watch how it's made on YouTube",so_tt:"1-minute AI tips on TikTok",
+ nx_h:"Try one of these next",ft_about:"About & contact",ft_priv:"Privacy",so_yt:"Watch how it's made on YouTube",so_tt:"1-minute AI tips on TikTok",
  gt_sort:"Sort",gt_genre:"Genre",gt_def:"Default",gt_pop:"Popular",gt_name:"Name",gt_all:"All genres",gt_none:"No games found.",
  b_rac:"Racing",b_lrn:"Learn",b_spo:"Sports",b_tool:"Tool",
  t_neon_pacman:"Neon Pac-Man",f_neon_pacman_p:"Eat the pellets in the maze and dodge four ghosts. Grab a power pellet to turn the tables.",
@@ -1226,9 +1252,23 @@ function openPlayer(a){ var cg=a.getAttribute("data-cg"),slug=cg?cg.replace(/^cg
       var fx=document.createElement("span"); fx.textContent="✕"; fx.setAttribute("aria-label",T("닫기","Close")); fx.style.cssText="position:absolute;right:14px;top:50%;transform:translateY(-50%);padding:6px 8px;font-size:16px;opacity:.9";
       fx.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); dismiss(); }); fb.appendChild(fx);
       setTimeout(dismiss,8000); },2500); }
-  mountThread(pThread,cg||("game: "+slug)); player.querySelector(".panel").scrollTop=0; player.classList.add("open"); document.body.style.overflow="hidden"; document.getElementById("pClose").focus();
+  paintNext(cg?"":slug); mountThread(pThread,cg||("game: "+slug)); player.querySelector(".panel").scrollTop=0; player.classList.add("open"); document.body.style.overflow="hidden"; document.getElementById("pClose").focus();
   if(pChal){ pChal.hidden=!!cg; pChal._slug=cg?"":slug; pChal._name=name; pChal._score=(chalScores[slug]==null?null:chalScores[slug]); }
   try{ history.replaceState(null,"",location.pathname+(location.search||"")+shareHash); }catch(e){} }
+/* 다음 게임 추천: 같은 분류에서 2개, 다른 분류에서 1개를 무작위로 고른다(지금 하는 게임은 뺀다).
+   게임 화면 아래에 보여 주고, 게임이 끝났을 때 뜨는 랭킹 창(rank.js)도 같은 함수를 쓴다. */
+function nextGames(slug){ var c=[].slice.call(document.querySelectorAll("#games .game[data-play]")),cur=null,same=[],other=[];
+  c.forEach(function(x){ if(x.getAttribute("data-play")===slug) cur=x; }); var cat=cur&&cur.getAttribute("data-cat");
+  c.sort(function(){ return Math.random()-.5; }).forEach(function(x){ if(x===cur) return; (x.getAttribute("data-cat")===cat?same:other).push(x); });
+  return same.slice(0,2).concat(other).slice(0,3); }
+function openNext(card,from){ if(!card) return; track('next_game_click',{game_id:card.getAttribute("data-play"),area:from}); closeGame(true); openPlayer(card); }
+function paintNext(slug){ var row=document.getElementById("pNextRow"); row.textContent="";
+  nextGames(slug).forEach(function(card){ var b=document.createElement("button"),cv=card.querySelector(".cover").cloneNode(true),bd=cv.querySelector(".badge"); b.type="button"; if(bd) bd.remove();
+    cv.style.setProperty("--c1",card.style.getPropertyValue("--c1")); cv.style.setProperty("--c2",card.style.getPropertyValue("--c2"));
+    b.appendChild(cv); b.appendChild(document.createTextNode(card.querySelector("h3").textContent)); b.addEventListener("click",function(){ openNext(card,"player"); }); row.appendChild(b); }); }
+function nextItems(slug){ return nextGames(slug).map(function(c){ return {slug:c.getAttribute("data-play"),title:c.querySelector("h3").textContent}; }); }
+function openNextSlug(slug){ [].some.call(document.querySelectorAll("#games .game[data-play]"),function(c){ if(c.getAttribute("data-play")!==slug) return false; openNext(c,"rank"); return true; }); }
+window.ArcadeNext={items:nextItems,open:openNextSlug};   /* 이 페이지의 미니게임 랭킹 창이 쓴다 */
 function closePlayer(){ if(!player.classList.contains("open")) return; pFrame.textContent=""; pThread.textContent=""; player.classList.remove("open"); document.body.style.overflow="";
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} if(pOpener) pOpener.focus(); }
 function iconTips(){ var g=document.querySelectorAll(".grid.five .game,#cgList .game"); for(var q=0;q<g.length;q++){ var p=g[q].querySelector("p"),h=g[q].querySelector("h3"); if(p&&h) g[q].title=h.textContent+" - "+p.textContent; } }
@@ -1248,14 +1288,9 @@ var PK={grid:null,third:false,day:0,add:null};
   PK.official=function(){ if(PK.third) return; PK.third=true; addPick(byId[perm[(start+2)%n]].cloneNode(true)); };
   setTimeout(function(){ PK.official(); },5000);   /* 방문자 게임 목록이 안 오면 공식 게임으로 채운다 */
 })();
-/* 새로 나온 게임: 목록 맨 뒤(가장 최근 등록)부터 보여 준다. 새 게임을 등록하면 저절로 바뀐다. */
-(function(){ var grid=document.getElementById("newGrid"),src=document.querySelectorAll("#games .game[data-play]"),pairs=[],i;
-  if(!grid||!src.length) return;
-  for(i=src.length-1;i>=0&&pairs.length<6;i--){ var c=src[i].cloneNode(true); c.classList.remove("rv"); grid.appendChild(c); pairs.push([src[i],c]); }
-  function names(){ for(var k=0;k<pairs.length;k++){ var f=["h3","p"]; for(var m=0;m<2;m++){ var x=pairs[k][0].querySelector(f[m]),y=pairs[k][1].querySelector(f[m]); if(x&&y) y.textContent=x.textContent; }
-      pairs[k][1].title=pairs[k][0].querySelector("h3").textContent; } }
-  setTimeout(names,0);
-})();
+/* 가장 최근에 등록한 2개(목록 맨 뒤)를 앞쪽 큰 칸(NEW)으로 보여 준다. 새 게임을 등록하면 저절로 바뀐다. */
+(function(){ var grid=document.querySelector("#games .grid.five"),c=grid?grid.querySelectorAll(".game[data-play]"):[],n=c.length; if(n<6) return;
+  c[n-1].classList.add("big"); c[n-2].classList.add("big"); grid.insertBefore(c[n-1],c[0]); grid.insertBefore(c[n-2],c[3]); })();
 /* 분류 버튼: 아이콘의 분류표(한국어)를 처음에 읽어 둔다. 모르는 분류는 아케이드에 넣는다. */
 (function(){ var box=document.getElementById("cats"); if(!box) return;
   var MAP={"퍼즐":"puzzle","매치3":"puzzle","수학":"puzzle","액션":"action","슈팅":"action","보드":"board","배우기":"board","알고리즘":"board",
@@ -1468,24 +1503,6 @@ var rv=document.querySelectorAll(".rv");
 if("IntersectionObserver" in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in-view"); io.unobserve(e.target); } }); },{threshold:.08});
   for(i=0;i<rv.length;i++){ rv[i].style.transitionDelay=(i%3)*80+"ms"; io.observe(rv[i]); } } else { for(i=0;i<rv.length;i++) rv[i].classList.add("in-view"); }
 
-/* 첫 화면 배경: 떠다니는 도형 */
-(function(){ var cv=document.getElementById("fx"),hero=document.getElementById("hero"),ctx=cv.getContext("2d"),W=0,H=0,dpr=1,vis=true,reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var COL=["#ff4d8d","#37e0ff","#ffd23f","#7dff9b","#8f6bff"],P=[],n=window.innerWidth<700?22:42;
-  for(var j=0;j<n;j++) P.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.7,s:Math.floor(Math.random()*4),c:COL[j%5],r:Math.random()*6.28,vr:(Math.random()-.5)*.6,vy:.01+Math.random()*.02,ph:Math.random()*6.28});
-  function size(){ var r=hero.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.min(window.devicePixelRatio||1,2); cv.width=W*dpr; cv.height=H*dpr; }
-  function frame(now){ var t=now/1000; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.lineWidth=2;
-    for(var j=0;j<P.length;j++){ var p=P[j],yy=((p.y-t*p.vy)%1+1)%1,x=p.x*W+Math.sin(t*.5+p.ph)*24*p.z,y=yy*(H+80)-40,s=10+p.z*16;
-      ctx.save(); ctx.translate(x,y); ctx.rotate(p.r+t*p.vr); ctx.globalAlpha=.12+p.z*.5; ctx.strokeStyle=p.c; ctx.beginPath();
-      if(p.s===0){ ctx.arc(0,0,s*.6,0,6.2832); } else if(p.s===1){ ctx.rect(-s*.55,-s*.55,s*1.1,s*1.1); }
-      else if(p.s===2){ ctx.moveTo(0,-s*.7); ctx.lineTo(s*.65,s*.5); ctx.lineTo(-s*.65,s*.5); ctx.closePath(); }
-      else { ctx.moveTo(-s*.6,0); ctx.lineTo(s*.6,0); ctx.moveTo(0,-s*.6); ctx.lineTo(0,s*.6); }
-      ctx.stroke(); ctx.restore(); }
-    if(vis&&!reduce) requestAnimationFrame(frame); }
-  window.addEventListener("resize",function(){ size(); if(reduce) frame(0); });
-  if("IntersectionObserver" in window) new IntersectionObserver(function(es){ var v=es[0].isIntersecting; if(v&&!vis){ vis=true; requestAnimationFrame(frame); } else vis=v; }).observe(hero);
-  size(); requestAnimationFrame(frame); setTimeout(size,400);
-})();
-
 mountBoard();
 cgLoad(); iconTips();
 setTimeout(loadPlays,700);   /* 게임별 플레이 수는 첫 화면을 그린 뒤에 조용히 불러온다(로딩을 막지 않는다) */
@@ -1571,6 +1588,8 @@ function chalSrcOk(e){ var f=document.querySelector("#pFrame iframe"); return !!
 window.addEventListener("message",function(e){ var d=e&&e.data; if(!d||typeof d!=="object") return;
   /* 게임 화면의 홈(⌂) 버튼: 플레이어만 닫고 메인으로. 답을 주면 게임 쪽 예비 이동이 취소된다 */
   if(d.arcade==="home"){ if(!chalSrcOk(e)) return; try{ e.source.postMessage({arcade:"home-ok"},"*"); }catch(err){} closePlayer(); return; }
+  if(d.arcade==="next-hello"){ if(!chalSrcOk(e)) return; try{ e.source.postMessage({arcade:"next",items:nextItems((pOpener&&pOpener.getAttribute("data-play"))||"")},"*"); }catch(err){} return; }
+  if(d.arcade==="next-open"){ if(chalSrcOk(e)) openNextSlug(String(d.slug||"")); return; }
   if(d.arcade==="challenge-hello"){ if(!chalState) return; try{ if(e.source) e.source.postMessage({arcade:"challenge",slug:chalState.slug,score:chalState.score,by:chalState.by},"*"); }catch(err){} return; }
   if(d.arcade!=="score"&&d.arcade!=="challenge-result") return;
   if(!chalSrcOk(e)) return;   /* 지금 열린 게임 창이 보낸 것만 받는다(다른 iframe 이 장난하지 못하게) */

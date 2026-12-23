@@ -155,7 +155,9 @@
     ".chal{background:linear-gradient(135deg,rgba(255,77,141,.16),rgba(143,107,255,.14));border:1px solid #ff4d8d;border-radius:14px;padding:11px 13px;margin:0 0 12px}" +
     ".chal-h{font-size:14.5px;font-weight:900;color:#ffd23f}.chal-t{font-size:13px;color:#aab0d0;margin-top:2px}" +
     ".chal-r{font-size:14px;font-weight:900;margin-top:7px;color:#ff9ec0}.chal-r.win{color:#7dff9b}.chal-r.tie{color:#ffd23f}" +
-    ".chal button{margin-top:10px;width:100%}";
+    ".chal button{margin-top:10px;width:100%}" +
+    ".next{margin:0 0 12px}.next[hidden]{display:none}.next b{display:block;margin:0 0 7px;font-size:13.5px;color:#aab0d0}.next div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}" +
+    ".next button{padding:9px 6px;border-radius:14px;word-break:keep-all;font-size:12.5px;line-height:1.3;background:#0f1122;border:1px solid #37e0ff;color:#f3f4ff}";
 
   var host = null, root = null, timer = null, current = null;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -180,6 +182,38 @@
     bd.appendChild(card); root.appendChild(bd);
     bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
     return card;
+  }
+
+  /* 다음 게임 3개.
+     · 메인 페이지 안(미니게임): window.ArcadeNext 에 바로 묻는다.
+     · 메인의 게임 창(iframe) 안: 부모에게 물어 받은 목록을 보여 준다. 답이 없으면 아무것도 보이지 않는다.
+     · 게임 파일을 단독으로 연 경우: 아래 목록에서 무작위로 고른다. */
+  function nextBox(id) {
+    var box = el("div", "next"), row = el("div"), here = rid(id); box.hidden = true;
+    box.appendChild(el("b", null, T("다음 게임은 어때요?", "Try one of these next"))); box.appendChild(row);
+    function paint(items, open) {
+      row.textContent = "";
+      items.slice(0, 3).forEach(function (it) {
+        var b = el("button", null, String(it.title || "").slice(0, 60)); b.type = "button";
+        b.addEventListener("click", function () { if (current) current.onClose = null; close(); open(String(it.slug)); }); row.appendChild(b);
+      });
+      box.hidden = !row.firstChild;
+    }
+    if (window.ArcadeNext) { paint(window.ArcadeNext.items(here), window.ArcadeNext.open); return box; }
+    if (window.parent && window.parent !== window) {
+      var on = function (e) {
+        var d = e.data; if (e.source !== window.parent || !d || d.arcade !== "next" || !Array.isArray(d.items)) return;
+        window.removeEventListener("message", on);
+        paint(d.items, function (slug) { try { window.parent.postMessage({ arcade: "next-open", slug: slug }, "*"); } catch (err) { } });
+      };
+      window.addEventListener("message", on);
+      try { window.parent.postMessage({ arcade: "next-hello" }, "*"); } catch (err) { }
+      return box;
+    }
+    var FILE = { "neon-pacman": "neon-maze" }, SKIP = /^(dodge|pairs|order|wobble-tower|water-ring|hanoi)/;   /* games 폴더에 파일이 없는 것 */
+    var ids = Object.keys(GAMES).filter(function (k) { return k !== id && !SKIP.test(k); }).sort(function () { return Math.random() - 0.5; });
+    paint(ids.slice(0, 3).map(function (k) { return { slug: FILE[k] || k, title: tx(GAMES[k].title) }; }), function (slug) { location.href = SITE + "games/" + slug + ".html"; });
+    return box;
   }
 
   function render(o) {
@@ -211,6 +245,7 @@
       card.appendChild(cbox);
     }
 
+    var nextEl = valid ? nextBox(id) : null;   /* 한 판이 끝났을 때만(순위만 볼 때는 없음) */
     var mine = null, rankB = null;
     if (valid) {
       mine = el("div", "mine"); var l = el("div"); l.appendChild(el("small", null, T("mine") + tx(cfg.label))); l.appendChild(el("b", null, fmt(cfg, score)));
@@ -236,7 +271,7 @@
     var bragBtn = null, bragRow = null;
     if (valid) { bragBtn = el("button", "line", T("brag")); bragBtn.type = "button"; bragBtn.addEventListener("click", function () { copyBrag(bragBtn); }); bragRow = el("div", "bragrow"); bragRow.appendChild(bragBtn); }
     row.appendChild(closeBtn);
-    card.appendChild(formBox); card.appendChild(msg); card.appendChild(listBox); card.appendChild(note); if (bragRow) card.appendChild(bragRow); card.appendChild(row);
+    card.appendChild(formBox); card.appendChild(msg); if (nextEl) card.appendChild(nextEl); card.appendChild(listBox); card.appendChild(note); if (bragRow) card.appendChild(bragRow); card.appendChild(row);
 
     function setMsg(t, ok) { msg.textContent = t || ""; msg.className = "msg" + (ok ? " ok" : ""); }
     function paintList(board) {
