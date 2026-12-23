@@ -15,6 +15,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://skadnrwhd-web.github.io/arcade/">
+<link rel="alternate" hreflang="ko" href="https://skadnrwhd-web.github.io/arcade/">
+<link rel="alternate" hreflang="en" href="https://skadnrwhd-web.github.io/arcade/en/">
+<link rel="alternate" hreflang="x-default" href="https://skadnrwhd-web.github.io/arcade/en/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -61,8 +64,12 @@ h1,h2,h3{margin:0; line-height:1.15; letter-spacing:-.025em; text-wrap:balance}
 .vis b{color:#fff; font-variant-numeric:tabular-nums}
 @media (max-width:420px){ .nav .in{gap:8px} .menu{gap:10px} .vis{font-size:11.5px; gap:5px} }
 .lang{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden}
-.lang button{border:0; background:none; padding:6px 12px; font-size:12.5px; font-weight:800; color:var(--muted)}
-.lang button[aria-pressed="true"]{background:#fff; color:var(--bg)}
+.lang a{padding:6px 12px; font-size:12.5px; font-weight:800; color:var(--muted)}
+.lang a[aria-current="true"]{background:#fff; color:var(--bg)}
+.lang-tip{position:fixed; left:12px; right:12px; bottom:14px; z-index:45; max-width:420px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 10px 10px 18px; border-radius:16px; background:#fff; color:var(--bg); font-weight:800; font-size:15px; box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.lang-tip[hidden]{display:none}
+.lang-tip a{flex:1; padding:8px 0; text-decoration:underline}
+.lang-tip button{border:0; background:none; color:inherit; padding:8px 12px; font-size:16px}
 @media (max-width:760px){ .menu a.l{display:none} }
 
 /* hero */
@@ -383,7 +390,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
   }
 })();
 </script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://skadnrwhd-web.github.io/arcade/#site", "name": "UJ ARCADE", "url": "https://skadnrwhd-web.github.io/arcade/", "inLanguage": "ko", "description": "설치 없이 브라우저에서 바로 하는 게임 모음. AI와 함께 만들었습니다."}, {"@type": "ItemList", "name": "UJ ARCADE 게임 목록", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Seoul Escape", "url": "https://skadnrwhd-web.github.io/seoul-escape/"}, {"@type": "ListItem", "position": 2, "name": "Water Ring Toss", "url": "https://skadnrwhd-web.github.io/water-ring-game/"}, {"@type": "ListItem", "position": 3, "name": "Wobble Tower", "url": "https://skadnrwhd-web.github.io/-wobble-tower/"}, {"@type": "ListItem", "position": 4, "name": "Tower of Hanoi 3D", "url": "https://skadnrwhd-web.github.io/tower-of-hanoi-3d/"}, {"@type": "ListItem", "position": 5, "name": "Tower of Hanoi 3D II", "url": "https://skadnrwhd-web.github.io/tower-of-hanoi-3d-2/"}, {"@type": "ListItem", "position": 6, "name": "7×8=? 숫자전쟁", "url": "https://numwar-game.vercel.app/"}, {"@type": "ListItem", "position": 7, "name": "Gem Match", "url": "https://skadnrwhd-web.github.io/arcade/games/gem-match.html"}, {"@type": "ListItem", "position": 8, "name": "네온 드래곤 플라이트", "url": "https://skadnrwhd-web.github.io/arcade/games/dragon-flight.html"}, {"@type": "ListItem", "position": 9, "name": "네온 지렁이 키우기", "url": "https://skadnrwhd-web.github.io/arcade/games/slither-neon.html"}, {"@type": "ListItem", "position": 10, "name": "출근길 지하철 피하기", "url": "https://skadnrwhd-web.github.io/arcade/games/subway-rush.html"}, {"@type": "ListItem", "position": 11, "name": "수박게임", "url": "https://skadnrwhd-web.github.io/arcade/games/suika-game.html"}, {"@type": "ListItem", "position": 12, "name": "네온 오목", "url": "https://skadnrwhd-web.github.io/arcade/games/gomoku-neon.html"}, {"@type": "ListItem", "position": 13, "name": "네온 블록 블라스트", "url": "https://skadnrwhd-web.github.io/arcade/games/block-blast.html"}, {"@type": "ListItem", "position": 14, "name": "네온 무한의 계단", "url": "https://skadnrwhd-web.github.io/arcade/games/infinite-stairs.html"}, {"@type": "ListItem", "position": 15, "name": "네온 폴리트랙", "url": "https://skadnrwhd-web.github.io/arcade/games/poly-track.html"}, {"@type": "ListItem", "position": 16, "name": "네온 칼 던지기", "url": "https://skadnrwhd-web.github.io/arcade/games/knife-throw.html"}, {"@type": "ListItem", "position": 17, "name": "네온 물약 정리", "url": "https://skadnrwhd-web.github.io/arcade/games/potion-sort.html"}, {"@type": "ListItem", "position": 18, "name": "네온 100공 벽돌깨기", "url": "https://skadnrwhd-web.github.io/arcade/games/brick-breaker-100.html"}, {"@type": "ListItem", "position": 19, "name": "실사판 4구 당구", "url": "https://skadnrwhd-web.github.io/arcade/games/fourball-billiards.html"}, {"@type": "ListItem", "position": 20, "name": "더 파이팅 복싱", "url": "https://skadnrwhd-web.github.io/arcade/games/boxing-champion.html"}, {"@type": "ListItem", "position": 21, "name": "글자 6칸", "url": "https://skadnrwhd-web.github.io/arcade/games/hangul-6.html"}, {"@type": "ListItem", "position": 22, "name": "2048", "url": "https://skadnrwhd-web.github.io/arcade/games/merge-2048.html"}, {"@type": "ListItem", "position": 23, "name": "네온 뱀서라이크", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-survivor.html"}, {"@type": "ListItem", "position": 24, "name": "네온 돌입 30초", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-breach.html"}, {"@type": "ListItem", "position": 25, "name": "네온 스파이더 훅", "url": "https://skadnrwhd-web.github.io/arcade/games/spider-hook.html"}, {"@type": "ListItem", "position": 26, "name": "네온 트랩 대시", "url": "https://skadnrwhd-web.github.io/arcade/games/trap-dash.html"}, {"@type": "ListItem", "position": 27, "name": "네온 드라이브 매드", "url": "https://skadnrwhd-web.github.io/arcade/games/drive-mad.html"}, {"@type": "ListItem", "position": 28, "name": "네온 핀볼", "url": "https://skadnrwhd-web.github.io/arcade/games/pinball.html"}, {"@type": "ListItem", "position": 29, "name": "네온 드리프트 보스", "url": "https://skadnrwhd-web.github.io/arcade/games/drift-boss.html"}, {"@type": "ListItem", "position": 30, "name": "마법 체스", "url": "https://skadnrwhd-web.github.io/arcade/games/magic-chess.html"}, {"@type": "ListItem", "position": 31, "name": "체스 교실", "url": "https://skadnrwhd-web.github.io/arcade/games/chess-school.html"}, {"@type": "ListItem", "position": 32, "name": "네온 덩크 샷", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-dunk-shot.html"}, {"@type": "ListItem", "position": 34, "name": "네온 팩맨", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-maze.html"}, {"@type": "ListItem", "position": 35, "name": "네온 블록", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-blocks.html"}, {"@type": "ListItem", "position": 36, "name": "네온 인베이더", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-invaders.html"}, {"@type": "ListItem", "position": 37, "name": "네온 화살표 탈출", "url": "https://skadnrwhd-web.github.io/arcade/games/arrow-escape.html"}, {"@type": "ListItem", "position": 37, "name": "퇴근길 건너기", "url": "https://skadnrwhd-web.github.io/arcade/games/cross-road.html"}, {"@type": "ListItem", "position": 38, "name": "배터리 1% 충전기 잡기", "url": "https://skadnrwhd-web.github.io/arcade/games/battery-1percent.html"}, {"@type": "ListItem", "position": 39, "name": "2026 연말 결산 카드", "url": "https://skadnrwhd-web.github.io/arcade/games/year-end-card.html"}, {"@type": "ListItem", "position": 40, "name": "쓰레기 0 마을(피클)", "url": "https://skadnrwhd-web.github.io/arcade/games/zero-village-pickle.html"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://skadnrwhd-web.github.io/arcade/#site", "name": "UJ ARCADE", "url": "https://skadnrwhd-web.github.io/arcade/", "inLanguage": "ko", "description": "설치 없이 브라우저에서 바로 하는 게임 모음. AI와 함께 만들었습니다."}, {"@type": "ItemList", "name": "UJ ARCADE 게임 목록", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Seoul Escape", "url": "https://skadnrwhd-web.github.io/seoul-escape/"}, {"@type": "ListItem", "position": 2, "name": "Water Ring Toss", "url": "https://skadnrwhd-web.github.io/water-ring-game/"}, {"@type": "ListItem", "position": 3, "name": "Wobble Tower", "url": "https://skadnrwhd-web.github.io/-wobble-tower/"}, {"@type": "ListItem", "position": 4, "name": "Tower of Hanoi 3D", "url": "https://skadnrwhd-web.github.io/tower-of-hanoi-3d/"}, {"@type": "ListItem", "position": 5, "name": "Tower of Hanoi 3D II", "url": "https://skadnrwhd-web.github.io/tower-of-hanoi-3d-2/"}, {"@type": "ListItem", "position": 6, "name": "7×8=? 숫자전쟁", "url": "https://numwar-game.vercel.app/"}, {"@type": "ListItem", "position": 7, "name": "Gem Match", "url": "https://skadnrwhd-web.github.io/arcade/games/gem-match.html"}, {"@type": "ListItem", "position": 8, "name": "네온 드래곤 플라이트", "url": "https://skadnrwhd-web.github.io/arcade/games/dragon-flight.html"}, {"@type": "ListItem", "position": 9, "name": "네온 지렁이 키우기", "url": "https://skadnrwhd-web.github.io/arcade/games/slither-neon.html"}, {"@type": "ListItem", "position": 10, "name": "출근길 지하철 피하기", "url": "https://skadnrwhd-web.github.io/arcade/games/subway-rush.html"}, {"@type": "ListItem", "position": 11, "name": "수박게임", "url": "https://skadnrwhd-web.github.io/arcade/games/suika-game.html"}, {"@type": "ListItem", "position": 12, "name": "네온 오목", "url": "https://skadnrwhd-web.github.io/arcade/games/gomoku-neon.html"}, {"@type": "ListItem", "position": 13, "name": "네온 블록 블라스트", "url": "https://skadnrwhd-web.github.io/arcade/games/block-blast.html"}, {"@type": "ListItem", "position": 14, "name": "네온 무한의 계단", "url": "https://skadnrwhd-web.github.io/arcade/games/infinite-stairs.html"}, {"@type": "ListItem", "position": 15, "name": "네온 폴리트랙", "url": "https://skadnrwhd-web.github.io/arcade/games/poly-track.html"}, {"@type": "ListItem", "position": 16, "name": "네온 칼 던지기", "url": "https://skadnrwhd-web.github.io/arcade/games/knife-throw.html"}, {"@type": "ListItem", "position": 17, "name": "네온 물약 정리", "url": "https://skadnrwhd-web.github.io/arcade/games/potion-sort.html"}, {"@type": "ListItem", "position": 18, "name": "네온 100공 벽돌깨기", "url": "https://skadnrwhd-web.github.io/arcade/games/brick-breaker-100.html"}, {"@type": "ListItem", "position": 19, "name": "실사판 4구 당구", "url": "https://skadnrwhd-web.github.io/arcade/games/fourball-billiards.html"}, {"@type": "ListItem", "position": 20, "name": "더 파이팅 복싱", "url": "https://skadnrwhd-web.github.io/arcade/games/boxing-champion.html"}, {"@type": "ListItem", "position": 21, "name": "글자 6칸", "url": "https://skadnrwhd-web.github.io/arcade/games/hangul-6.html"}, {"@type": "ListItem", "position": 22, "name": "2048", "url": "https://skadnrwhd-web.github.io/arcade/games/merge-2048.html"}, {"@type": "ListItem", "position": 23, "name": "네온 뱀서라이크", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-survivor.html"}, {"@type": "ListItem", "position": 24, "name": "네온 돌입 30초", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-breach.html"}, {"@type": "ListItem", "position": 25, "name": "네온 스파이더 훅", "url": "https://skadnrwhd-web.github.io/arcade/games/spider-hook.html"}, {"@type": "ListItem", "position": 26, "name": "네온 트랩 대시", "url": "https://skadnrwhd-web.github.io/arcade/games/trap-dash.html"}, {"@type": "ListItem", "position": 27, "name": "네온 드라이브 매드", "url": "https://skadnrwhd-web.github.io/arcade/games/drive-mad.html"}, {"@type": "ListItem", "position": 28, "name": "네온 핀볼", "url": "https://skadnrwhd-web.github.io/arcade/games/pinball.html"}, {"@type": "ListItem", "position": 29, "name": "네온 드리프트 보스", "url": "https://skadnrwhd-web.github.io/arcade/games/drift-boss.html"}, {"@type": "ListItem", "position": 30, "name": "마법 체스", "url": "https://skadnrwhd-web.github.io/arcade/games/magic-chess.html"}, {"@type": "ListItem", "position": 31, "name": "체스 교실", "url": "https://skadnrwhd-web.github.io/arcade/games/chess-school.html"}, {"@type": "ListItem", "position": 32, "name": "네온 덩크 샷", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-dunk-shot.html"}, {"@type": "ListItem", "position": 34, "name": "네온 팩맨", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-maze.html"}, {"@type": "ListItem", "position": 35, "name": "네온 블록", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-blocks.html"}, {"@type": "ListItem", "position": 36, "name": "네온 인베이더", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-invaders.html"}, {"@type": "ListItem", "position": 37, "name": "네온 화살표 탈출", "url": "https://skadnrwhd-web.github.io/arcade/games/arrow-escape.html"}, {"@type": "ListItem", "position": 37, "name": "퇴근길 건너기", "url": "https://skadnrwhd-web.github.io/arcade/games/cross-road.html"}, {"@type": "ListItem", "position": 38, "name": "배터리 1% 충전기 잡기", "url": "https://skadnrwhd-web.github.io/arcade/games/battery-1percent.html"}, {"@type": "ListItem", "position": 39, "name": "2026 연말 결산 카드", "url": "https://skadnrwhd-web.github.io/arcade/games/year-end-card.html"}, {"@type": "ListItem", "position": 40, "name": "쓰레기 0 마을(피클)", "url": "https://skadnrwhd-web.github.io/arcade/games/zero-village-pickle.html"}, {"@type": "ListItem", "position": 41, "name": "네온 마블", "url": "https://skadnrwhd-web.github.io/arcade/games/neon-world.html"}, {"@type": "ListItem", "position": 42, "name": "네온 순서 기억", "url": "https://skadnrwhd-web.github.io/arcade/games/sequence-memory.html"}]}]}</script>
 </head>
 <body>
 
@@ -398,11 +405,13 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
       <span class="vis" id="vis" hidden title="오늘 방문자 수"><i aria-hidden="true"></i><span id="visT"></span></span>
       <button class="reload" id="reloadBtn" type="button" hidden aria-label="새로고침" title="새로고침">↻</button>
       <span class="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="ko">KO</button><button type="button" data-lang="en">EN</button>
+        <a href="./" data-lang="ko" hreflang="ko" lang="ko" aria-label="한국어" aria-current="true">KO</a><a href="en/" data-lang="en" hreflang="en" lang="en" aria-label="English">EN</a>
       </span>
     </nav>
   </div>
 </header>
+
+<div class="lang-tip" id="langTip" hidden><a href="en/" data-lang="en" hreflang="en" lang="en">Play in English →</a><button type="button" id="langTipX" aria-label="Close">✕</button></div>
 
 <main id="top">
 <section class="hero" id="hero">
@@ -426,8 +435,8 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
       <span id="visitPill" hidden>👥 <b id="visitN"></b> <span data-i="vis">명 방문</span></span>
     </div>
     <div class="social">
-      <a href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener">유튜브에서 만드는 과정 보기</a>
-      <a href="https://www.tiktok.com/@ai.lab.kr" target="_blank" rel="noopener">틱톡에서 1분 AI 팁 보기</a>
+      <a href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener" data-i="so_yt">유튜브에서 만드는 과정 보기</a>
+      <a href="https://www.tiktok.com/@ai.lab.kr" target="_blank" rel="noopener" data-i="so_tt">틱톡에서 1분 AI 팁 보기</a>
     </div>
   </div></div>
 </section>
@@ -464,10 +473,10 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
     </div>
     <div class="gtools" id="gtools">
       <label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gameSearch" placeholder="게임 이름으로 검색" aria-label="게임 검색" autocomplete="off"></label>
-      <label class="gsort">정렬 <select id="gameSort" aria-label="게임 정렬"><option value="default">기본순</option><option value="popular">인기순</option><option value="name">이름순</option></select></label>
-      <label class="gsort">장르 <select id="gameGenre" aria-label="장르 필터"><option value="all">전체 장르</option></select></label>
+      <label class="gsort"><span data-i="gt_sort">정렬</span> <select id="gameSort" aria-label="게임 정렬"><option value="default" data-i="gt_def">기본순</option><option value="popular" data-i="gt_pop">인기순</option><option value="name" data-i="gt_name">이름순</option></select></label>
+      <label class="gsort"><span data-i="gt_genre">장르</span> <select id="gameGenre" aria-label="장르 필터"><option value="all" data-i="gt_all">전체 장르</option></select></label>
     </div>
-    <p class="gempty" id="gameEmpty" hidden>검색 결과가 없습니다.</p>
+    <p class="gempty" id="gameEmpty" hidden data-i="gt_none">검색 결과가 없습니다.</p>
     <div class="grid five">
       <a class="game rv" href="https://skadnrwhd-web.github.io/seoul-escape/" data-play="seoul-escape" target="_blank" rel="noopener" style="--hue:var(--lime); --c1:#064e3b; --c2:#10b981">
         <div class="cover"><span class="badge" data-i="b_alg">알고리즘</span>
@@ -570,12 +579,12 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_boxing">더 파이팅 복싱</h3><p data-i="f23_p">어깨 예비동작을 읽고 스웨이·카운터·필살기로 KO를 노리는 링 위 복싱. 체육관 육성과 즉시 대전.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/hangul-6.html" data-play="hangul-6" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0f3d4c; --c2:#14b8a6">
-        <div class="cover"><span class="badge">퍼즐</span>
+        <div class="cover"><span class="badge" data-i="b_puz">퍼즐</span>
           <svg viewBox="0 0 320 176" fill="none"><g font-family="sans-serif" font-weight="800" font-size="26" text-anchor="middle" fill="#fff"><rect x="86" y="32" width="44" height="44" rx="9" fill="#2f9e5b"/><rect x="138" y="32" width="44" height="44" rx="9" fill="#2f9e5b"/><rect x="190" y="32" width="44" height="44" rx="9" fill="#c9a227"/><rect x="86" y="84" width="44" height="44" rx="9" fill="#3a4160"/><rect x="138" y="84" width="44" height="44" rx="9" fill="#c9a227"/><rect x="190" y="84" width="44" height="44" rx="9" fill="#2f9e5b"/><text x="108" y="63">ㄱ</text><text x="160" y="63">ㅗ</text><text x="212" y="63">ㅏ</text><text x="108" y="115">ㅇ</text><text x="160" y="115">ㅣ</text><text x="212" y="115">ㄹ</text></g><rect x="86" y="140" width="148" height="8" rx="4" fill="#fff" opacity=".35"/></svg></div>
         <div class="b"><h3 data-i="t_hangul_6">글자 6칸</h3><p data-i="f_hangul_6_p">낱자 6개로 쪼갠 한글 단어를 6번 안에 맞히는 오늘의 단어 퍼즐.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/merge-2048.html" data-play="merge-2048" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0f172a; --c2:#f59e0b">
-        <div class="cover"><span class="badge">퍼즐</span>
+        <div class="cover"><span class="badge" data-i="b_puz">퍼즐</span>
           <svg viewBox="0 0 320 176" fill="none"><g font-family="sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#fff"><rect x="94" y="22" width="64" height="64" rx="12" fill="#5b6bb3"/><rect x="166" y="22" width="64" height="64" rx="12" fill="#7380c8"/><rect x="94" y="94" width="64" height="64" rx="12" fill="#ff9a3d"/><rect x="166" y="94" width="64" height="64" rx="12" fill="#ffd23f"/><text x="126" y="63">2</text><text x="198" y="63">4</text><text x="126" y="135">8</text><text x="198" y="135" fill="#7c2d12" font-size="26">16</text></g></svg></div>
         <div class="b"><h3 data-i="t_merge_2048">2048</h3><p data-i="f_merge_2048_p">밀어서 같은 숫자를 합쳐 2048을 만드는 숫자 퍼즐. 되돌리기와 최고 기록이 있어요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
@@ -612,7 +621,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_trap">네온 트랩 대시</h3><p data-i="f_trap_p">평범해 보이는 출구까지 가는 길에 바닥이 꺼지고, 가시가 솟고, 문이 도망갑니다. 죽으면 0.35초 만에 바로 리스폰되는 24단계 함정 플랫포머.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/drive-mad.html" data-play="drive-mad" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0a0f22; --c2:#ff4d8d">
-        <div class="cover"><span class="badge">레이싱</span>
+        <div class="cover"><span class="badge" data-i="b_rac">레이싱</span>
           <svg viewBox="0 0 320 176" fill="none"><g stroke="#7ceaff" stroke-width="2" opacity=".35"><path d="M24 60h44M18 76h30"/></g><path d="M18 132h284" stroke="#7ceaff" stroke-width="3" opacity=".5" stroke-linecap="round"/><path d="M30 132l52-52 14 52z" fill="#0f2136" stroke="#37e0ff" stroke-width="3" stroke-linejoin="round"/><g stroke="#7ceaff" stroke-width="3" opacity=".9"><path d="M104 112v14M198 112v14"/></g><rect x="104" y="88" width="112" height="30" rx="7" fill="#16233c" stroke="#ff4d8d" stroke-width="3.4"/><path d="M120 88l14-24h44l14 24z" fill="#0e2438" stroke="#7ceaff" stroke-width="3" stroke-linejoin="round"/><path d="M126 84l9-15h30l4 15z" fill="#37e0ff" opacity=".35"/><rect x="206" y="96" width="9" height="7" rx="3" fill="#fff6cf"/><path d="M104 120h112" stroke="#37e0ff" stroke-width="3" opacity=".85"/><circle cx="132" cy="126" r="20" fill="#0a1020" stroke="#37e0ff" stroke-width="5"/><circle cx="132" cy="126" r="8" fill="#37e0ff" opacity=".75"/><g stroke="#ff4d8d" stroke-width="3.4"><path d="M132 108v6M132 138v6M114 126h6M144 126h6"/></g><circle cx="196" cy="126" r="20" fill="#0a1020" stroke="#37e0ff" stroke-width="5"/><circle cx="196" cy="126" r="8" fill="#37e0ff" opacity=".75"/><g stroke="#ff4d8d" stroke-width="3.4"><path d="M196 108v6M196 138v6M178 126h6M208 126h6"/></g><path d="M86 104l-18 6 18 6" stroke="#ffd23f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M240 76v58" stroke="#7dffb0" stroke-width="3" stroke-linecap="round"/><path d="M240 76h30l-8 9 8 9h-30z" fill="#7dffb0"/><g fill="#ffd23f" opacity=".9"><circle cx="236" cy="132" r="4"/><circle cx="262" cy="126" r="3"/></g></svg></div>
         <div class="b"><h3 data-i="t_drive_mad">네온 드라이브 매드</h3><p data-i="f_drive_mad_p">무게중심·서스펜션이 살아있는 몬스터트럭으로 18개 코스를 돌파하는 물리 레이싱. 언덕·점프대·흔들리는 다리·무너지는 발판·시소·회전 장애물, 공중에서 차체를 기울여 착지합니다.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
@@ -652,47 +661,47 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_drift_boss">🏎️ 네온 드리프트 보스</h3><p data-i="f_drift_boss_p">누르면 오른쪽 드리프트, 떼면 직진. 공중 네온 도로의 90도 코너를 아슬아슬하게 도는 원터치 아케이드. 좁아지는 구간·연속 코너·점프대·부스터, 코인으로 차량 5종 해금.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/magic-chess.html" data-play="magic-chess" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#2a0f0a; --c2:#a8722a">
-        <div class="cover"><span class="badge">보드</span>
+        <div class="cover"><span class="badge" data-i="b_brd">보드</span>
           <svg viewBox="0 0 320 176" fill="none"><g transform="translate(92 22) scale(3)"><g fill="#f6d79c" stroke="#3a1c08" stroke-width="1.3" stroke-linejoin="round"><path d="M14 35.4c0-6 3-9.4 7-13-3 1-5 2.6-7.6 2.2-2.4-.4-3-2.8-1.6-4.6L19 12l.6-5.6 4 3.6c7 .8 11 6.6 11 14 0 4.600-1.400 8-1.400 11.400z"/></g><circle cx="21.5" cy="15.5" r="2.600" fill="#ff5a1f"/><circle cx="21.5" cy="15.5" r="4.600" fill="#ff8a3d" opacity=".35"/></g><path d="M212 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM106 98l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#fff3b0"/><rect x="108" y="130" width="104" height="10" rx="5" fill="#3a1c08"/></svg></div>
         <div class="b"><h3 data-i="t_magic_chess">마법 체스</h3><p data-i="f_magic_chess_p">말이 살아 움직여 싸우는 3D 체스. AI 3단계와 2인 대결</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/chess-school.html" data-play="chess-school" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#6b3f22; --c2:#d9b273">
-        <div class="cover"><span class="badge">배우기</span>
+        <div class="cover"><span class="badge" data-i="b_lrn">배우기</span>
           <svg viewBox="0 0 320 176" fill="none"><path d="M100 92c22-10 42-10 60 2 18-12 38-12 60-2v46c-22-8-42-8-60 4-18-12-38-12-60-4z" fill="#fff8e7" stroke="#5b3418" stroke-width="5" stroke-linejoin="round"/><path d="M160 94v48" stroke="#5b3418" stroke-width="4"/><path d="M112 108c12-4 24-3 36 3M112 121c12-4 24-3 36 3M172 111c12-6 24-7 36-3M172 124c12-6 24-7 36-3" stroke="#c9a26b" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#5b3418"><circle cx="146" cy="40" r="14"/><path d="M130 54h32v7h-32zM138 61h16c0 9 5 15 10 19h-36c5-4 10-10 10-19z"/><rect x="124" y="79" width="44" height="9" rx="4"/></g><path d="M196 30l7 16 17 2-13 11 4 17-15-9-15 9 4-17-13-11 17-2z" fill="#ffd400" stroke="#8a6100" stroke-width="3" stroke-linejoin="round"/></svg></div>
         <div class="b"><h3 data-i="t_chess_school">체스 교실</h3><p data-i="f_chess_school_p">체스를 몰라도 OK. 별을 모으며 배우는 36문제</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/neon-dunk-shot.html" data-play="neon-dunk-shot" target="_blank" rel="noopener" style="--hue:var(--yellow); --c1:#241505; --c2:#ffb238">
-        <div class="cover"><span class="badge">스포츠</span>
+        <div class="cover"><span class="badge" data-i="b_spo">스포츠</span>
           <svg viewBox="0 0 320 176" fill="none"><path d="M92 106q30-48 62-44" stroke="#7ceaff" stroke-width="2.4" stroke-dasharray="1 9" stroke-linecap="round" opacity=".9"/><rect x="196" y="28" width="12" height="98" rx="3" fill="rgba(20,28,52,.92)" stroke="#ff4d8d" stroke-width="3"/><path d="M152 62h52" stroke="#7ceaff" stroke-width="4.5" stroke-linecap="round"/><circle cx="152" cy="62" r="4.2" fill="#eafcff"/><circle cx="204" cy="62" r="4.2" fill="#eafcff"/><g stroke="#9fe9ff" stroke-width="1.6" opacity=".85"><path d="M154 64l5 34M166 64l3 36M178 64l1 37M190 64l-2 36M202 64l-4 34"/><path d="M154 66h47M156 80h43M159 96h37M163 108h30"/></g><circle cx="84" cy="118" r="19" fill="#d95308" stroke="#ffb03a" stroke-width="3"/><g stroke="#4a1c02" stroke-width="2" opacity=".9"><path d="M65 118h38M84 99v38"/><path d="M70 104c7 9 7 19 0 28M98 104c-7 9-7 19 0 28"/></g><path d="M208 126v30" stroke="rgba(120,170,255,.35)" stroke-width="8" stroke-linecap="round"/></svg></div>
         <div class="b"><h3 data-i="t_neon_dunk">네온 덩크 샷</h3><p data-i="f_neon_dunk_p">당겨서 던지는 원터치 농구. 점수가 오르면 조준 궤적이 짧아지고 림이 움직이며, 8점부터 디펜더·12점부터 바람까지 붙는 5단계 난이도.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/neon-world.html" data-play="neon-world" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#101729; --c2:#2c4066">
-        <div class="cover"><span class="badge">보드</span>
+        <div class="cover"><span class="badge" data-i="b_brd">보드</span>
           <svg viewBox="0 0 320 176" fill="none"><circle cx="160" cy="76" r="52" fill="#1d5fb8" stroke="#d4a648" stroke-width="5"/><ellipse cx="140" cy="60" rx="22" ry="15" fill="#5cc25a"/><ellipse cx="178" cy="92" rx="17" ry="20" fill="#5cc25a"/><ellipse cx="160" cy="80" rx="78" ry="20" fill="none" stroke="#efc766" stroke-width="5" transform="rotate(-16 160 80)"/><g transform="rotate(-12 111 112)"><rect x="90" y="91" width="42" height="42" rx="9" fill="#fff"/><circle cx="101" cy="102" r="4.5" fill="#111"/><circle cx="111" cy="112" r="4.5" fill="#111"/><circle cx="121" cy="122" r="4.5" fill="#111"/></g><g transform="rotate(14 209 112)"><rect x="188" y="91" width="42" height="42" rx="9" fill="#fff"/><circle cx="209" cy="112" r="7" fill="#e23b3b"/></g></svg></div>
         <div class="b"><h3 data-i="t_neon_world">네온 마블</h3><p data-i="f_neon_world_p">3D 주사위로 세계 도시를 사고 랜드마크를 세우는 보드게임</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       <a class="game rv" href="games/neon-maze.html" data-play="neon-pacman" target="_blank" rel="noopener" style="--hue:var(--yellow); --c1:#451a03; --c2:#ffd23f">
-        <div class="cover"><span class="badge">아케이드</span>
+        <div class="cover"><span class="badge" data-i="b_arc">아케이드</span>
           <svg viewBox="0 0 320 176" fill="none"><circle cx="160" cy="88" r="52" fill="#ffd23f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M160 88 L212 62 A52 52 0 0 1 212 114 Z" fill="#090a14"/><circle cx="148" cy="66" r="7" fill="#090a14"/><circle cx="66" cy="52" r="6" fill="#fff"/><circle cx="66" cy="124" r="6" fill="#fff"/><circle cx="254" cy="52" r="6" fill="#fff"/><circle cx="254" cy="124" r="6" fill="#fff"/><circle cx="96" cy="150" r="7" fill="#ff5a5a"/><circle cx="224" cy="150" r="7" fill="#37e0ff"/></svg></div>
-        <div class="b"><h3>네온 팩맨</h3><p>미로에서 알을 먹고 유령 4마리를 피해라. 파워 알을 먹으면 유령을 잡을 수 있어요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
+        <div class="b"><h3 data-i="t_neon_pacman">네온 팩맨</h3><p data-i="f_neon_pacman_p">미로에서 알을 먹고 유령 4마리를 피해라. 파워 알을 먹으면 유령을 잡을 수 있어요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/neon-blocks.html" data-play="neon-blocks" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0f172a; --c2:#37e0ff">
-        <div class="cover"><span class="badge">퍼즐</span>
+        <div class="cover"><span class="badge" data-i="b_puz">퍼즐</span>
           <svg viewBox="0 0 320 176" fill="none"><g stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="96" y="34" width="32" height="32" rx="6" fill="#37e0ff"/><rect x="128" y="34" width="32" height="32" rx="6" fill="#37e0ff"/><rect x="160" y="34" width="32" height="32" rx="6" fill="#37e0ff"/><rect x="192" y="34" width="32" height="32" rx="6" fill="#37e0ff"/><rect x="128" y="66" width="32" height="32" rx="6" fill="#ffd23f"/><rect x="160" y="66" width="32" height="32" rx="6" fill="#ffd23f"/><rect x="128" y="98" width="32" height="32" rx="6" fill="#ff5a8a"/><rect x="160" y="98" width="32" height="32" rx="6" fill="#ff5a8a"/><rect x="192" y="98" width="32" height="32" rx="6" fill="#7dff9b"/></g></svg></div>
-        <div class="b"><h3>네온 블록</h3><p>떨어지는 블록을 쌓아 줄을 지우는 네온 퍼즐. 레벨이 오를수록 빨라져요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
+        <div class="b"><h3 data-i="t_neon_blocks">네온 블록</h3><p data-i="f_neon_blocks_p">떨어지는 블록을 쌓아 줄을 지우는 네온 퍼즐. 레벨이 오를수록 빨라져요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/neon-invaders.html" data-play="neon-invaders" target="_blank" rel="noopener" style="--hue:var(--lime); --c1:#052e16; --c2:#7dff9b">
-        <div class="cover"><span class="badge">슈팅</span>
+        <div class="cover"><span class="badge" data-i="b_sht">슈팅</span>
           <svg viewBox="0 0 320 176" fill="none"><g fill="#ff5a8a" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="92" y="40" width="34" height="24" rx="6"/><rect x="143" y="40" width="34" height="24" rx="6"/><rect x="194" y="40" width="34" height="24" rx="6"/><rect x="117" y="78" width="34" height="24" rx="6"/><rect x="169" y="78" width="34" height="24" rx="6"/></g><path d="M160 150 l14 18 h-28 Z" fill="#7dff9b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="156" y="128" width="8" height="16" fill="#ffd23f"/></svg></div>
-        <div class="b"><h3>네온 인베이더</h3><p>아래에서 외계인 무리를 쏴라. 내려올수록 빨라진다. 엄폐물 뒤에 숨어라.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
+        <div class="b"><h3 data-i="t_neon_invaders">네온 인베이더</h3><p data-i="f_neon_invaders_p">아래에서 외계인 무리를 쏴라. 내려올수록 빨라진다. 엄폐물 뒤에 숨어라.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       </a>
       <a class="game rv" href="games/arrow-escape.html" data-play="arrow-escape" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0a1a2f; --c2:#7cf5d0">
-        <div class="cover"><span class="badge">퍼즐</span>
+        <div class="cover"><span class="badge" data-i="b_puz">퍼즐</span>
           <svg viewBox="0 0 320 176" fill="none"><rect x="98" y="36" width="124" height="104" rx="18" fill="#050814" stroke="#7cf5d0" stroke-width="3" opacity=".95"/><g stroke-linecap="round" stroke-width="10"><path d="M120 62 L150 62" stroke="#ff4d8d"/><path d="M190 118 L190 92" stroke="#37e0ff"/><path d="M128 112 L128 96" stroke="#ffd23f"/></g><path d="M164 62 L148 52 L148 72 Z" fill="#ff4d8d"/><path d="M190 76 L180 92 L200 92 Z" fill="#37e0ff"/><path d="M128 126 L118 110 L138 110 Z" fill="#ffd23f"/><path d="M240 58 L262 58" stroke="#ff4d8d" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="M246 70 L272 70" stroke="#ff4d8d" stroke-width="4" stroke-linecap="round" opacity=".45"/><circle cx="166" cy="96" r="4" fill="#7ca0ff" opacity=".5"/><circle cx="150" cy="120" r="4" fill="#7ca0ff" opacity=".5"/></svg></div>
         <div class="b"><h3 data-i="t_arrow_escape">네온 화살표 탈출</h3><p data-i="f_arrow_escape_p">화살표를 탭해 앞이 빈 것부터 빼내 판을 비우는 퍼즐. 20스테이지와 무한 모드.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/cross-road.html" data-play="cross-road" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0f2a4a; --c2:#f59e0b">
-        <div class="cover"><span class="badge">아케이드</span>
+        <div class="cover"><span class="badge" data-i="b_arc">아케이드</span>
           <svg viewBox="0 0 320 176" fill="none"><g transform="translate(60,22)">
 <rect x="0" y="0" width="200" height="132" rx="14" fill="#0b2720"/>
 <rect x="0" y="0" width="200" height="30" rx="14" fill="#0e2d25"/>
@@ -714,7 +723,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_cross_road">퇴근길 건너기</h3><p data-i="f_cross_road_p">탭 한 번에 한 칸! 차를 피하고 통나무를 타고 열차를 피해 끝없이 건너는 한 손 아케이드</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/battery-1percent.html" data-play="battery-1percent" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#070b18; --c2:#3ef2ff">
-        <div class="cover"><span class="badge">아케이드</span>
+        <div class="cover"><span class="badge" data-i="b_arc">아케이드</span>
           <svg viewBox="0 0 320 176" fill="none"><rect x="92" y="38" width="126" height="100" rx="20" fill="#0f1630" stroke="#3ef2ff" stroke-width="4"/>
 <rect x="222" y="66" width="12" height="44" rx="5" fill="#3ef2ff"/>
 <rect x="102" y="48" width="14" height="80" rx="7" fill="#ff4d6d"/>
@@ -726,7 +735,7 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_battery_1percent">배터리 1% 충전기 잡기</h3><p data-i="f_battery_1percent_p">충전기 🔌를 잡아 30초 안에 배터리를 100%까지 채우세요. 물방울 💧을 누르면 배터리가 줄어요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/year-end-card.html" data-play="year-end-card" target="_blank" rel="noopener" style="--hue:var(--yellow); --c1:#161a44; --c2:#ffd36e">
-        <div class="cover"><span class="badge">도구</span>
+        <div class="cover"><span class="badge" data-i="b_tool">도구</span>
           <svg viewBox="0 0 320 176" fill="none"><rect x="112" y="16" width="96" height="144" rx="14" fill="#141733" stroke="#ffd36e" stroke-width="4"/>
 <text x="160" y="52" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="900" fill="#ffd36e">2026</text>
 <rect x="130" y="64" width="60" height="9" rx="4.5" fill="rgba(255,255,255,.55)"/>
@@ -737,13 +746,13 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
         <div class="b"><h3 data-i="t_year_end_card">2026 연말 결산 카드</h3><p data-i="f_year_end_card_p">올해를 키워드 3개로 고르면 세로 결산 카드 1장이 나와요. 길게 눌러 사진에 저장하거나 공유해요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/zero-village-pickle.html" data-play="zero-village-pickle" target="_blank" rel="noopener" style="--hue:var(--lime); --c1:#0e3b2e; --c2:#35b37a">
-        <div class="cover"><span class="badge">퍼즐</span>
+        <div class="cover"><span class="badge" data-i="b_puz">퍼즐</span>
           <svg viewBox="0 0 320 176" fill="none"><circle cx="70" cy="40" r="15" fill="#ffe18a" opacity=".9"/><path d="M28 148 Q160 108 292 148 L292 176 L28 176 Z" fill="#ffffff" fill-opacity=".14"/><circle cx="160" cy="76" r="43" fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-width="5"/><text x="160" y="97" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="54" font-weight="900" fill="#ffffff">0</text><path d="M160 28c7-11 20-15 30-12-3 12-14 20-30 12z" fill="#ffe58a"/><g stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><rect x="78" y="122" width="38" height="26" rx="3" fill="#ffffff"/><path d="M71 122 L97 100 L123 122 Z" fill="#ffb84d"/><rect x="91" y="132" width="9" height="16" rx="1.5" fill="#2e8b57" stroke="none"/><rect x="204" y="122" width="38" height="26" rx="3" fill="#ffffff"/><path d="M197 122 L223 100 L249 122 Z" fill="#ffb84d"/><rect x="217" y="132" width="9" height="16" rx="1.5" fill="#2e8b57" stroke="none"/></g><g fill="#ffffff" fill-opacity=".55"><circle cx="63" cy="144" r="4"/><circle cx="257" cy="144" r="4"/><circle cx="132" cy="152" r="3.5"/><circle cx="188" cy="152" r="3.5"/></g></svg></div>
         <div class="b"><h3 data-i="t_zero_village_pickle">쓰레기 0 마을(피클)</h3><p data-i="f_zero_village_pickle_p">한 해에 정책 하나를 고르고 20년 안에 쓰레기 0인 해를 만드세요. 주민 80명과 행복도 50을 지키면 성공! 정책 8개, 운 없이 계산만으로 결과가 정해져요.</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
       <a class="game rv" href="games/sequence-memory.html" data-play="sequence-memory" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:#0b2a4a; --c2:#37e0ff">
-        <div class="cover"><span class="badge">기억력</span><svg viewBox="0 0 320 176"><rect x="110" y="38" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/><rect x="146" y="38" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="182" y="38" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="110" y="74" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="146" y="74" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/><rect x="182" y="74" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="110" y="110" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="146" y="110" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="182" y="110" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/></svg></div>
-        <div class="b"><h3>네온 순서 기억</h3><p>빛나는 순서를 외워 그대로 눌러 보세요. 몇 단계까지 갈 수 있나요?</p><div class="meta"><span>댓글 남기기</span><span class="go">▶ 플레이</span></div></div>
+        <div class="cover"><span class="badge" data-i="b_mem">기억력</span><svg viewBox="0 0 320 176"><rect x="110" y="38" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/><rect x="146" y="38" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="182" y="38" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="110" y="74" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="146" y="74" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/><rect x="182" y="74" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="110" y="110" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="146" y="110" width="30" height="30" rx="8" fill="#ffffff" fill-opacity="0.25"/><rect x="182" y="110" width="30" height="30" rx="8" fill="#facc15" fill-opacity="1"/></svg></div>
+        <div class="b"><h3 data-i="t_sequence_memory">네온 순서 기억</h3><p data-i="f_sequence_memory_p">빛나는 순서를 외워 그대로 눌러 보세요. 몇 단계까지 갈 수 있나요?</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>
     </div>
   </div>
@@ -857,8 +866,10 @@ body.challenge-on #modal{padding-top:calc(env(safe-area-inset-top) + 58px)}
 
 <footer>
   <div class="wrap cols">
-    <div><div class="logo" style="color:#fff; margin-bottom:8px"><i>▶</i>UJ ARCADE</div><span data-i="ft">AI로 만든 게임. 기록은 이 브라우저에만 저장됩니다.</span><br><span data-i="ft2">방문 통계(구글 애널리틱스)를 씁니다. 이름·연락처는 받지 않고, 광고용 추적은 끕니다.</span></div>
+    <div><div class="logo" style="color:#fff; margin-bottom:8px"><i>▶</i>UJ ARCADE</div><span data-i="ft">AI로 만든 게임. 최고 기록은 이 브라우저에 저장되고, 랭킹에 등록한 별명과 점수는 서버에 저장되어 누구나 볼 수 있습니다.</span><br><span data-i="ft2">방문 통계(구글 애널리틱스)를 씁니다. 이름·연락처는 받지 않고, 광고용 추적은 끕니다.</span></div>
     <ul>
+      <li><a href="about.html" data-i="ft_about">소개·문의</a></li>
+      <li><a href="privacy.html" data-i="ft_priv">개인정보 안내</a></li>
       <li><a href="https://github.com/skadnrwhd-web" target="_blank" rel="noopener">GitHub</a></li>
       <li><a href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener">YouTube</a></li>
       <li><a href="https://www.tiktok.com/@ai.lab.kr" target="_blank" rel="noopener">TikTok</a></li>
@@ -940,17 +951,27 @@ t_trap:"Neon Trap Dash",f_trap_p:"The way to an ordinary-looking exit betrays yo
  w1h:"Describe it",w1p:"Explain to the AI, in sentences, what the game is and how it is controlled.",
  w2h:"Play and fix",w2p:"Play it, say what feels off, and the AI fixes it. Repeat.",
  w3h:"Publish",w3p:"Finished games go online for anyone to play, with the process shared in posts and videos.",
- ft:"Games made with AI. Scores are stored only in this browser."};
-var nodes=document.querySelectorAll("[data-i]"),KO={},i,lang="ko";
-for(i=0;i<nodes.length;i++){var k=nodes[i].getAttribute("data-i"); if(!(k in KO)) KO[k]=nodes[i].textContent;}
+ ft:"Games made with AI. Your best scores stay in this browser. Nicknames and scores you submit to a leaderboard are stored on a server and visible to everyone.",
+ ft_about:"About & contact",ft_priv:"Privacy",so_yt:"Watch how it's made on YouTube",so_tt:"1-minute AI tips on TikTok",
+ gt_sort:"Sort",gt_genre:"Genre",gt_def:"Default",gt_pop:"Popular",gt_name:"Name",gt_all:"All genres",gt_none:"No games found.",
+ b_rac:"Racing",b_lrn:"Learn",b_spo:"Sports",b_tool:"Tool",
+ t_neon_pacman:"Neon Pac-Man",f_neon_pacman_p:"Eat the pellets in the maze and dodge four ghosts. Grab a power pellet to turn the tables.",
+ t_neon_blocks:"Neon Blocks",f_neon_blocks_p:"Stack falling blocks and clear lines. It speeds up with every level.",
+ t_neon_invaders:"Neon Invaders",f_neon_invaders_p:"Shoot the alien waves from below. They speed up as they descend, so use the cover.",
+ t_sequence_memory:"Neon Sequence Memory",f_sequence_memory_p:"Memorize the order of the lights and tap it back. How many levels can you clear?"};
+/* 언어는 주소가 정한다: /arcade/ = 한국어, /arcade/en/ = 영어.
+   영문판(en/index.html)은 tools/build-en.js 가 이 파일과 위의 EN 문구로 만든다. en/index.html 을 직접 고치지 말 것. */
+var i,lang=document.documentElement.lang==="en"?"en":"ko";
 function T(ko,en){ return lang==="en"?en:ko; }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
-function setLang(l){ lang=l; var d=l==="en"?EN:KO;
-  for(var j=0;j<nodes.length;j++){var key=nodes[j].getAttribute("data-i"); if(d[key]!=null) nodes[j].textContent=d[key];}
-  document.documentElement.lang=l; document.title=l==="en"?"UJ ARCADE | Games made with AI":"UJ ARCADE | AI로 만든 게임";
-  var b=document.querySelectorAll("[data-lang]"); for(j=0;j<b.length;j++) b[j].setAttribute("aria-pressed",String(b[j].getAttribute("data-lang")===l));
-  store("arc-lang",l); showBests(); if(typeof boardMounted!=="undefined"&&boardMounted) mountBoard(); if(typeof shareLabels==="function") shareLabels(); if(typeof cgLabels==="function") cgLabels(); if(typeof visLabel==="function") visLabel(); if(typeof dashLang==="function") dashLang(); if(typeof cgRender==="function"&&cgData) cgRender(); }
-var lb=document.querySelectorAll("[data-lang]"); for(i=0;i<lb.length;i++) lb[i].addEventListener("click",function(){ setLang(this.getAttribute("data-lang")); });
+/* 고른 언어를 기억해 둔다(게임·랭킹 화면이 이 값을 읽는다). 언어 링크는 도전장·게임 주소(?…, #…)를 그대로 들고 간다 */
+function initLang(){ store("arc-lang",lang); showBests(); shareLabels(); cgLabels(); visLabel(); if(typeof dashLang==="function") dashLang(); if(cgData) cgRender(); }
+(function(){ var ls=document.querySelectorAll("a[data-lang]"),k,tip=document.getElementById("langTip"),x=document.getElementById("langTipX");
+  for(k=0;k<ls.length;k++) ls[k].addEventListener("click",function(){ this.href=this.getAttribute("href").split(/[?#]/)[0]+location.search+location.hash; if(window.track) window.track("lang_switch",{to:this.getAttribute("data-lang")}); });
+  if(!tip) return;
+  /* 한국어 화면에 외국어 브라우저로 들어오면 영문판을 안내만 한다(자동으로 옮기지는 않는다) */
+  if((navigator.language||"").toLowerCase().indexOf("ko")!==0&&!store("arc-langtip")) tip.hidden=false;
+  x.addEventListener("click",function(){ tip.hidden=true; store("arc-langtip","1"); }); })();
 
 /* 최고 기록 */
 function best(id){ var v=parseFloat(store("arc-best-"+id)); return isNaN(v)?null:v; }
@@ -1234,13 +1255,13 @@ var PK={grid:null,third:false,day:0,add:null};
   function names(){ for(var k=0;k<pairs.length;k++){ var f=["h3","p"]; for(var m=0;m<2;m++){ var x=pairs[k][0].querySelector(f[m]),y=pairs[k][1].querySelector(f[m]); if(x&&y) y.textContent=x.textContent; }
       pairs[k][1].title=pairs[k][0].querySelector("h3").textContent; } }
   setTimeout(names,0);
-  var b=document.querySelectorAll("[data-lang]"); for(i=0;i<b.length;i++) b[i].addEventListener("click",names);
 })();
 /* 분류 버튼: 아이콘의 분류표(한국어)를 처음에 읽어 둔다. 모르는 분류는 아케이드에 넣는다. */
 (function(){ var box=document.getElementById("cats"); if(!box) return;
-  var MAP={"퍼즐":"puzzle","매치3":"puzzle","수학":"puzzle","액션":"action","슈팅":"action","보드":"board","배우기":"board","알고리즘":"board"};
+  var MAP={"퍼즐":"puzzle","매치3":"puzzle","수학":"puzzle","액션":"action","슈팅":"action","보드":"board","배우기":"board","알고리즘":"board",
+    b_puz:"puzzle",b_mat:"puzzle",b_edu:"puzzle",b_act:"action",b_sht:"action",b_brd:"board",b_lrn:"board",b_alg:"board"};   /* 영문판은 글자 대신 data-i 이름으로 찾는다 */
   var cards=document.querySelectorAll("#games .game[data-play]"),i;
-  for(i=0;i<cards.length;i++){ var bd=cards[i].querySelector(".badge"); cards[i].setAttribute("data-cat",MAP[bd?bd.textContent.trim():""]||"arcade"); }
+  for(i=0;i<cards.length;i++){ var bd=cards[i].querySelector(".badge"); cards[i].setAttribute("data-cat",(bd&&(MAP[bd.getAttribute("data-i")]||MAP[bd.textContent.trim()]))||"arcade"); }
   box.addEventListener("click",function(e){ var t=e.target.closest("button[data-cat]"); if(!t) return; var cat=t.getAttribute("data-cat"),k;
     var bs=box.querySelectorAll("button"); for(k=0;k<bs.length;k++) bs[k].setAttribute("aria-pressed",String(bs[k]===t));
     for(k=0;k<cards.length;k++){ cards[k].hidden=!(cat==="all"||cards[k].getAttribute("data-cat")===cat); cards[k].classList.add("in-view"); }
@@ -1271,7 +1292,7 @@ var PK={grid:null,third:false,day:0,add:null};
     var genre=genreSel.value, sort=sortSel.value;
     var pop=popBySlug(), picks=pickSlugs(), visible=0;
     var ordered=cards.slice();
-    if(sort==="name"){ ordered.sort(function(a,b){ return nameOf(a).localeCompare(nameOf(b),"ko"); }); }
+    if(sort==="name"){ ordered.sort(function(a,b){ return nameOf(a).localeCompare(nameOf(b),lang); }); }
     else if(sort==="popular"){
       if(typeof dashSt!=="undefined"&&dashSt.counts){ ordered.sort(function(a,b){ var pa=pop[a.getAttribute("data-play")]||0, pb=pop[b.getAttribute("data-play")]||0;
         return pb-pa||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
@@ -1489,7 +1510,7 @@ function visLabel(){ var v=document.getElementById("vis"),t=document.getElementB
 (function(){ var kst=new Date(Date.now()+9*3600*1000).toISOString().slice(0,10),first=store("arc-visit")!==kst&&!/^(localhost|127[.])/.test(location.hostname);
   withSb(function(ok){ if(!ok) return; sb.rpc("hit_visit",{count_it:first}).then(function(r){
     if(r.error||typeof r.data!=="number") return; if(first) store("arc-visit",kst); visN=r.data; visLabel(); }); }); })();
-setLang(store("arc-lang")||((navigator.language||"en").toLowerCase().indexOf("ko")===0?"ko":"en"));
+initLang();
 if(location.hash.indexOf("#game-")===0){ var want=document.querySelector('[data-play="'+location.hash.slice(6).replace(/[^A-Za-z0-9_-]/g,"")+'"]'); if(want) openPlayer(want); }
 else if(location.hash.indexOf("#cgame-")===0){ var cgWant=location.hash.replace(/^#cgame-/,"").replace(/[^0-9A-Za-z_-]/g,""); if(cgWant){ var cgEl=document.querySelector('[data-cg="cgame:'+cgWant+'"]'); if(cgEl) openPlayer(cgEl); else cgPending=cgWant; } }
 
@@ -1498,7 +1519,7 @@ else if(location.hash.indexOf("#cgame-")===0){ var cgWant=location.hash.replace(
    · 이 주소로 들어오면 그 게임을 바로 열고, 화면 맨 위에 목표 띠를 띄운다. (띠는 닫을 수 있다)
    · 게임이 끝나 목표를 넘기면 띠가 '도전 성공'으로 바뀌고 반격 도전장을 보낼 수 있다.
    · 게임 화면(iframe) 안의 rank.js 와는 postMessage 로 목표·점수를 주고받는다. */
-var CH_SITE="https://skadnrwhd-web.github.io/arcade/";
+var CH_SITE="https://skadnrwhd-web.github.io/arcade/"+(lang==="en"?"en/":"");
 function chalSlug(s){ return String(s==null?"":s).replace(/[^A-Za-z0-9_-]/g,"").slice(0,60); }
 function chalBy(s){ return String(s==null?"":s).replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice(0,20); }
 function chalNum(v){ if(v==null||v==="") return null; var n=Number(v); return (isFinite(n)&&Math.abs(n)<=1e12)?Math.round(n):null; }

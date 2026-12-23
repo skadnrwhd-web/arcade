@@ -29,7 +29,9 @@
   }
 
   function mainUrl() {
-    try { return new URL('../index.html', location.href).href; } catch (e) { return '../index.html'; }
+    var home = '../index.html';
+    try { if (localStorage.getItem('arc-lang') === 'en') home = '../en/index.html'; } catch (e) {}   /* 영문판에서 온 사람은 영문판으로 */
+    try { return new URL(home, location.href).href; } catch (e) { return home; }
   }
 
   function inFrame() {

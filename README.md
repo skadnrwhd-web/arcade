@@ -28,3 +28,13 @@ Blog: https://blog.naver.com/ujnam2197
 4. 점수 랭킹이 필요하면 `rank.js` 에 한 줄을 넣는다(등록 후 안내가 출력된다).
 
 아이콘 색은 게임마다 겹치지 않게 고른다. 지금 쓰는 색: 에메랄드, 청록, 갈색, 분홍, 남보라, 파랑, 자홍, 보라, 초록, 노랑, 라임, 짙은 남색, 복숭아, 빨강, 회색, 주황, 연보라, 하늘, 진한 청록, 진홍.
+
+## 한글판·영문판
+
+- 한글판은 `/arcade/`(`index.html`), 영문판은 `/arcade/en/`(`en/index.html`)이다.
+- `en/index.html` 은 자동으로 만들어진다. **직접 고치지 말고** `index.html` 을 고친 뒤 아래를 실행한다. 영어 문구는 `index.html` 안의 `var EN={` 에 있다.
+  ```
+  node tools/build-en.js
+  ```
+- 게임을 `add-game.js add` 로 등록하면 영문판도 함께 새로 만들어진다. `add-game.js check` 는 영문판이 옛것이면 알려 준다.
+- 소개·개인정보 페이지(`about.html`, `privacy.html`)는 `en/` 안의 영어 파일을 따로 고친다.

@@ -23,6 +23,9 @@ function args(list) {
   }
   return o;
 }
+const buildEn = require("./build-en.js");
+/* 분류 이름 → 번역 키. 여기에 없는 분류는 영문판에서도 적은 그대로 나온다 */
+const BADGE = { "퍼즐": "b_puz", "액션": "b_act", "아케이드": "b_arc", "보드": "b_brd", "배우기": "b_lrn", "슈팅": "b_sht", "레이싱": "b_rac", "스포츠": "b_spo", "기억력": "b_mem", "순발력": "b_spd", "러너": "b_run", "클래식": "b_cls", "수학": "b_edu", "알고리즘": "b_alg", "매치3": "b_mat", "도구": "b_tool" };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escJs = (s) => JSON.stringify(String(s));          // 영어 사전용(따옴표 처리)
 function gridRange(html) {
@@ -48,7 +51,8 @@ function check() {
   let bad = 0;
   const say = (m) => { console.log("  ✗ " + m); bad++; };
   files.forEach((id) => {
-    if (!reg.includes(id)) say(id + ": games 폴더에는 있는데 메인 목록에 카드가 없음");
+    if (/http-equiv="refresh"/.test(fs.readFileSync(P("games/" + id + ".html"), "utf8"))) return;   // 옛 주소를 새 게임으로 넘기는 파일은 목록에 없어도 된다
+    if (!reg.includes(id) && !html.includes('href="games/' + id + '.html"')) say(id + ": games 폴더에는 있는데 메인 목록에 카드가 없음");
     if (!sm.includes("games/" + id + ".html")) say(id + ": sitemap.xml 에 없음");
     if (!html.includes('"url": "' + SITE + "games/" + id + '.html"')) say(id + ": 검색용 목록(JSON-LD)에 없음");
   });
@@ -56,6 +60,7 @@ function check() {
     const href = html.match(new RegExp('href="games/' + id.replace(/[-.]/g, "\\$&") + '\\.html"[^>]*data-play="' + id.replace(/[-.]/g, "\\$&") + '"'));
     if (!href && !files.includes(id)) return;          // 바깥 주소로 연결된 게임은 파일 검사 생략
   });
+  if (!buildEn.isFresh()) say("en/index.html 이 index.html 과 맞지 않음 → node tools/build-en.js 실행");
   const n = reg.length;
   console.log(bad ? "\n문제 " + bad + "개" : "문제 없음: 카드 " + n + "개, games 파일 " + files.length + "개, 모두 등록되어 있습니다.");
   process.exitCode = bad ? 1 : 0;
@@ -75,7 +80,7 @@ function add(a) {
   const badge = a.badge && a.badge !== true ? a.badge : "게임";
   const card =
 `      <a class="game rv" href="games/${id}.html" data-play="${id}" target="_blank" rel="noopener" style="--hue:var(--cyan); --c1:${a.c1}; --c2:${a.c2}">
-        <div class="cover"><span class="badge">${esc(badge)}</span>
+        <div class="cover"><span class="badge"${BADGE[badge] ? ` data-i="${BADGE[badge]}"` : ""}>${esc(badge)}</span>
           <svg viewBox="0 0 320 176" fill="none">${art.trim()}</svg></div>
         <div class="b"><h3 data-i="t_${key}">${esc(a.title)}</h3><p data-i="f_${key}_p">${esc(a.desc)}</p><div class="meta"><span data-i="newtab">댓글 남기기</span><span class="go">▶ <span data-i="open">플레이</span></span></div></div>
       </a>`;
@@ -97,6 +102,7 @@ function add(a) {
   if (a.dry) { console.log("[미리보기] 바뀌지 않았습니다. 추가될 카드:\n" + card + "\n카드 수: " + n + "개"); return; }
   fs.writeFileSync(P("index.html"), html);
   if (sm) fs.writeFileSync(P("sitemap.xml"), sm);
+  buildEn.write();                                     // 영문판(en/index.html)도 함께 새로 만든다
   console.log("등록 완료: " + id + " (카드 " + n + "개)");
   console.log("\n남은 일(사람이 확인)");
   console.log(" 1. 로컬 미리보기에서 아이콘 모양과 플레이가 되는지 본다.");
