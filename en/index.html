@@ -1207,7 +1207,10 @@ function paintPlays(){ if(!playCounts) return; var ns=document.querySelectorAll(
   for(var j=0;j<ns.length;j++){ var k=ns[j].getAttribute("data-pc"),n=playCounts[k]; ns[j].textContent=playLabel(n==null?0:n); } }
 function loadPlays(){ withSb(function(ok){ if(!ok) return;
   sb.from("game_play_counts").select("game_id,plays").then(function(r){ if(r.error||!r.data) return;
-    var c={},j; for(j=0;j<r.data.length;j++) c[r.data[j].game_id]=r.data[j].plays; playCounts=c; paintPlays(); }); }); }
+    var c={},j; for(j=0;j<r.data.length;j++) c[r.data[j].game_id]=r.data[j].plays; playCounts=c; paintPlays(); savePop(); if(window.__arcadePopReady) window.__arcadePopReady(); }); }); }
+/* 카드 순서용 플레이 수를 이 브라우저에 적어 둔다. 보는 도중 카드가 움직이지 않도록 다음 방문 때부터 쓴다 */
+function savePop(){ var o={},n=0,cs=document.querySelectorAll("#games .game[data-play]"); for(var j=0;j<cs.length;j++){ var k=cs[j].getAttribute("data-play"),v=Number(playCounts[k])||0; if(v>0){ o[k]=v; n++; } }
+  if(n) store("arc-pop",JSON.stringify(o)); }
 function recordPlay(id,kind,name){ if(!id) return; var k="arc-pc-"+id,seen=false; try{ seen=sessionStorage.getItem(k)==="1"; }catch(e){}
   if(seen) return;
   withSb(function(ok){ if(!ok) return;
@@ -1313,7 +1316,7 @@ var PK={grid:null,third:false,day:0,add:null};
     for(k=0;k<cards.length;k++){ cards[k].hidden=!(cat==="all"||cards[k].getAttribute("data-cat")===cat); cards[k].classList.add("in-view"); }
     if(window.track) window.track("game_filter",{cat:cat}); });
 })();
-/* 게임 검색·정렬·장르 필터: 이름+설명 검색, 인기순(랭킹 기록 수)/이름순 정렬, 장르 선택. 기존 분류 버튼(#cats)과 함께 동작한다. 가짜 플레이 횟수는 쓰지 않는다. */
+/* 게임 검색·정렬·장르 필터: 이름+설명 검색, 기본순(NEW 2개 + 지난 방문 때 받아 둔 플레이 수 순)/인기순(플레이 수)/이름순 정렬, 장르 선택. 기존 분류 버튼(#cats)과 함께 동작한다. 가짜 플레이 횟수는 쓰지 않는다. */
 (function(){
   var grid=document.querySelector("#games .grid.five"); if(!grid) return;
   var cards=Array.prototype.slice.call(grid.querySelectorAll(".game[data-play]"));
@@ -1326,8 +1329,8 @@ var PK={grid:null,third:false,day:0,add:null};
   var seen={}, badges=[];
   cards.forEach(function(c){ var b=c.querySelector(".badge"), t=b?b.textContent.trim():""; if(t&&!seen[t]){ seen[t]=1; badges.push(t); } });
   badges.forEach(function(t){ var o=document.createElement("option"); o.value=t; o.textContent=t; genreSel.appendChild(o); });
-  function popBySlug(){ var m={}, c=(typeof dashSt!=="undefined"&&dashSt.counts)||{}, k;
-    for(k in c){ var s=(typeof dashSlug==="function")?dashSlug(k):k; m[s]=(m[s]||0)+(c[k]||0); } return m; }
+  var savedPop=null; try{ savedPop=JSON.parse(store("arc-pop")||"null"); }catch(e){} if(typeof savedPop!=="object") savedPop=null;
+  function byPlays(list,m){ return list.sort(function(a,b){ return (Number(m[b.getAttribute("data-play")])||0)-(Number(m[a.getAttribute("data-play")])||0)||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
   function pickSlugs(){ var out=[], els=document.querySelectorAll("#pickGrid [data-play]"), i;
     for(i=0;i<els.length;i++){ var s=els[i].getAttribute("data-play"); if(s&&out.indexOf(s)<0) out.push(s); } return out; }
   function nameOf(c){ var h=c.querySelector("h3"); return h?h.textContent.trim():""; }
@@ -1336,17 +1339,19 @@ var PK={grid:null,third:false,day:0,add:null};
     var catBtn=document.querySelector('#cats button[aria-pressed="true"]');
     var cat=catBtn?catBtn.getAttribute("data-cat"):"all";
     var genre=genreSel.value, sort=sortSel.value;
-    var pop=popBySlug(), picks=pickSlugs(), visible=0;
+    var pop=playCounts||savedPop, picks=pickSlugs(), visible=0;
     var ordered=cards.slice();
     if(sort==="name"){ ordered.sort(function(a,b){ return nameOf(a).localeCompare(nameOf(b),lang); }); }
     else if(sort==="popular"){
-      if(typeof dashSt!=="undefined"&&dashSt.counts){ ordered.sort(function(a,b){ var pa=pop[a.getAttribute("data-play")]||0, pb=pop[b.getAttribute("data-play")]||0;
-        return pb-pa||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
+      if(pop) byPlays(ordered,pop);
       else { var rank={}; picks.forEach(function(s,i){ rank[s]=i; });
         ordered.sort(function(a,b){ var ra=rank[a.getAttribute("data-play")], rb=rank[b.getAttribute("data-play")];
           ra=(ra==null?999:ra); rb=(rb==null?999:rb);
           return ra-rb||(+a.getAttribute("data-idx")-+b.getAttribute("data-idx")); }); }
-    } else { ordered.sort(function(a,b){ return +a.getAttribute("data-idx")-+b.getAttribute("data-idx"); }); }
+    } else { ordered.sort(function(a,b){ return +a.getAttribute("data-idx")-+b.getAttribute("data-idx"); });
+      if(savedPop){ var news=ordered.filter(function(c){ return c.classList.contains("big"); });   /* 새 게임 2개는 원래 자리(1번째·5번째)를 지킨다 */
+        ordered=byPlays(ordered.filter(function(c){ return !c.classList.contains("big"); }),savedPop);
+        if(news[0]) ordered.unshift(news[0]); if(news[1]) ordered.splice(4,0,news[1]); } }
     ordered.forEach(function(c){ grid.appendChild(c); });
     cards.forEach(function(c){
       var bd=c.querySelector(".badge"), badge=bd?bd.textContent.trim():"";
@@ -1364,6 +1369,7 @@ var PK={grid:null,third:false,day:0,add:null};
   genreSel.addEventListener("change",function(){ applyTools(); if(window.track) window.track("game_filter",{genre:genreSel.value}); });
   var catsBox=document.getElementById("cats");
   if(catsBox) catsBox.addEventListener("click",function(){ setTimeout(applyTools,0); });
+  if(savedPop) applyTools();
 })();
 var pl=document.querySelectorAll("[data-play]"); for(i=0;i<pl.length;i++) pl[i].addEventListener("click",function(e){ if(e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); openPlayer(this); });
 /* 오늘의 픽 카드: 커뮤니티 게임과 같은 방식으로 이 사이트 안에서 연다 */
@@ -1670,7 +1676,7 @@ function dashLang(){ if(!dashSt||!dashSt.loaded) return; dashPaintPop(); dashFil
 function dashInit(){ if(dashSt.loaded) return; if(!window.ArcadeRank){ setTimeout(dashInit,400); return; } dashSt.loaded=true;
   dashSt.ids=Object.keys(ArcadeRank.games).filter(function(id){ return !!dashCard(id); });
   document.getElementById("dashSel").addEventListener("change",function(){ dashPick(this.value); });
-  ArcadeRank.counts(function(c){ dashSt.counts=c||{}; if(window.__arcadePopReady) window.__arcadePopReady(); var best=dashSt.ids.slice().sort(function(a,b){ return (dashSt.counts[b]||0)-(dashSt.counts[a]||0); })[0]; dashSt.sel=best||dashSt.ids[0]; dashPaintPop(); dashFillSel(); if(dashSt.sel) dashPick(dashSt.sel); },dashSt.ids); }
+  ArcadeRank.counts(function(c){ dashSt.counts=c||{}; var best=dashSt.ids.slice().sort(function(a,b){ return (dashSt.counts[b]||0)-(dashSt.counts[a]||0); })[0]; dashSt.sel=best||dashSt.ids[0]; dashPaintPop(); dashFillSel(); if(dashSt.sel) dashPick(dashSt.sel); },dashSt.ids); }
 (function(){ var d=document.getElementById("dash"); if(!d) return;
   /* 스크롤을 내리지 않아도 대시보드가 차 있도록 페이지 로딩이 끝나면 바로 불러온다(rank.js가 늦으면 dashInit이 스스로 기다린다) */
   function bootDash(){ setTimeout(dashInit,0); }
