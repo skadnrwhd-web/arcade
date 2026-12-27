@@ -17,7 +17,20 @@ h1{margin:14px 0 4px;font-size:34px;letter-spacing:-.02em}.sub{margin:0;color:#c
 button.start{padding:14px 38px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-size:19px;font-weight:900;cursor:pointer}
 .row{margin-top:14px;display:flex;gap:10px;justify-content:center}.ghost{padding:10px 18px;border-radius:999px;border:1px solid #ffffff33;background:transparent;color:#fff;cursor:pointer}
 .foot{margin-top:22px;color:#94a3b8;font-size:13px;line-height:1.7}
-</style></head><body>
+</style><script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script></head><body>
 <div class="top"><a href="../">← UJ ARCADE 홈</a><span>설치 없이 · 무료 · 광고 없음</span></div>
 <h1>🧠 네온 순서 기억</h1><p class="sub">빛나는 순서를 외워 그대로 눌러 보세요. 한 단계마다 한 칸씩 늘어납니다.</p>
 <div class="stats"><div class="stat"><b id="level">0</b><span>지금 단계</span></div><div class="stat"><b id="best">0</b><span>내 최고 기록</span></div></div>
