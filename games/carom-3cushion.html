@@ -81,7 +81,21 @@ body{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-
   #rbar .act{display:flex;gap:8px}#rbar .act button{flex:1;min-height:44px}#rbar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px}#rbar i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:7px;vertical-align:middle}
 }
 @media(max-height:520px) and (orientation:landscape){#rbar{flex-direction:row;align-items:center;padding:6px 9px}#rbar .nav{gap:8px}}
-#tools .uj-home{order:-1}@media(min-width:761px) and (max-width:1120px){#top{gap:5px;padding:9px 8px}#top button,#top select{font-size:13px;padding:6px 8px}#top .seg button{padding:5px 7px}}</style></head><body>
+#tools .uj-home{order:-1}@media(min-width:761px) and (max-width:1120px){#top{gap:5px;padding:9px 8px}#top button,#top select{font-size:13px;padding:6px 8px}#top .seg button{padding:5px 7px}}</style><script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
+</head><body>
 <canvas id="gl"></canvas>
 <header id="top">
   <div class="seg" id="mode"><button data-v="lesson">배우기</button><button data-v="quiz">길 고르기</button><button data-v="drill">유형별 연습</button><button data-v="random">무작위 배치</button><button data-v="game">이어치기</button></div>

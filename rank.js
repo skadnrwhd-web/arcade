@@ -48,7 +48,8 @@
     "neon-dunk-shot": { title: ["네온 덩크 샷", "Neon Dunk Shot"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 99999] },
     "neon-pacman":   { title: ["네온 팩맨", "Neon Pac-Man"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 500000] },
     "neon-blocks":   { title: ["네온 블록", "Neon Blocks"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 2000000] },
-    "neon-invaders": { title: ["네온 인베이더", "Neon Invaders"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 500000] }
+    "neon-invaders": { title: ["네온 인베이더", "Neon Invaders"], better: "high", unit: ["점", " pts"], label: ["점수", "Score"], bounds: [1, 500000] },
+    "color-mix":     { title: ["색깔 배합소", "Color Mix Lab"], better: "high", fmt: "centis", unit: ["%", "%"], label: ["평균 일치도", "Avg match"], bounds: [100, 10000] }
   };
   /* 하노이탑: 클래식 모드만. 점수 = 이동 횟수*10000 + 걸린 초(최대 9999). 횟수가 적을수록, 같으면 빨리 푼 사람이 위 */
   [[3, 3, 7], [3, 4, 15], [3, 5, 31], [3, 6, 63], [3, 7, 127]].forEach(function (d) { addHanoi("hanoi3d-" + d[1], "하노이탑 3D", "Tower of Hanoi 3D", d[1], d[2]); });

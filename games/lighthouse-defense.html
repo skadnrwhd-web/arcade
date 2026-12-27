@@ -52,6 +52,20 @@ canvas#cv{display:block;border-radius:8px}
 @media(max-width:359px){#hud{gap:4px;padding:0 5px;font-size:13px}#hud button{width:36px}#acts canvas{display:none}#acts button{font-size:12px;gap:1px}#acts small{font-size:12px}#main button{font-size:14px}}
 #ov .uj-home{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:44px;height:44px;z-index:1}
 </style>
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
 </head>
 <body>
 <div id="app">

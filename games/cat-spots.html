@@ -51,6 +51,20 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 }
 @media (prefers-reduced-motion:reduce){#logo span,.card,#stars i{animation:none!important}}
 #home a.uj-home{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border-radius:14px;background:var(--paper);border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--ink);font-size:21px}</style>
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
 </head>
 <body>
 <canvas id="cv" aria-label="고양이를 방석에 앉히는 게임판"></canvas>

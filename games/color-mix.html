@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>색깔 배합소 | UJ ARCADE</title>
+<meta name="description" content="빨강·노랑·파랑·흰색·검정 물감을 한 방울씩 섞어 목표 색을 맞히는 색 감각 게임. 일치도를 %로 알려 줘요. 설치·로그인 없이 브라우저에서 바로 플레이.">
+<link rel="canonical" href="https://skadnrwhd-web.github.io/arcade/games/color-mix.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="색깔 배합소">
+<meta property="og:description" content="물감을 섞어 오늘의 색을 맞혀 보세요. 일치도를 %로 알려 줘요!">
+<meta property="og:url" content="https://skadnrwhd-web.github.io/arcade/games/color-mix.html">
+<meta property="og:image" content="https://skadnrwhd-web.github.io/arcade/og.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;color:#fff;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-weight:600;-webkit-user-select:none;user-select:none}
+body{background:radial-gradient(900px 500px at 15% -5%,rgba(143,107,255,.22),transparent 60%),radial-gradient(800px 500px at 110% 20%,rgba(255,77,141,.16),transparent 60%),#0e1022;min-height:100dvh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #37e0ff;outline-offset:2px}
+a{color:inherit;text-decoration:none}
+.scr{min-height:100dvh;display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.col{width:100%;max-width:460px;display:flex;flex-direction:column;flex:1;min-height:0}
+
+/* ── 홈 ── */
+#scrHome{position:relative}
+#scrHome .uj-home{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:20px;font-weight:800;z-index:30}
+.home{justify-content:space-between;gap:18px}
+.brand{padding-top:11vh;text-align:center}
+.brand .dots{display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.brand .dots i{width:52px;height:52px;border-radius:50%;background:var(--c);box-shadow:0 10px 30px -6px var(--c);animation:bob 3.2s ease-in-out infinite}
+.brand .dots i:nth-child(2){animation-delay:.3s}
+.brand .dots i:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.brand h1{margin:0;font-size:clamp(38px,11vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.08}
+.brand h1 em{font-style:normal;background:linear-gradient(90deg,#ff4d8d,#ffd23f 50%,#37e0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .lead{margin:12px 0 0;color:#b9bfe0;font-size:16px;line-height:1.55}
+.home-btns{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;font-weight:800;transition:transform .08s ease,filter .15s ease;min-height:52px;padding:12px 16px;line-height:1.25}
+.btn:active{transform:scale(.97)}
+.btn.big{background:linear-gradient(135deg,#ff4d8d,#8f6bff);color:#fff;font-size:18px;box-shadow:0 12px 26px -10px rgba(255,77,141,.7)}
+.btn.mid{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#e8ebff;font-size:15px;min-height:48px}
+.btn.hot{background:#ffd23f;color:#332700;font-size:16px;font-weight:900;min-height:50px}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+.stat{margin:4px 0 0;text-align:center;color:#9aa2c8;font-size:13.5px;min-height:20px}
+.home-foot{padding:6px 0 6px;text-align:center}
+.yt{display:inline-block;font-size:13.5px;color:#9fd7ff;border-bottom:1px dashed rgba(159,215,255,.5);padding-bottom:1px}
+
+/* ── 플레이 ── */
+.play .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ic{width:44px;height:44px;flex:none;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;font-size:19px;color:#dfe4ff}
+.ttl{flex:1;min-width:0;text-align:center;line-height:1.2}
+.ttl b{display:block;font-size:16px;font-weight:800}
+.ttl span{font-size:13px;color:#9aa2c8;font-variant-numeric:tabular-nums}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw-box{display:flex;flex-direction:column;gap:6px;background:#2b2c31;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:10px 10px 12px}
+.lab{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#c9cee6;font-weight:700;padding:0 2px}
+.lab b{color:#fff;font-variant-numeric:tabular-nums}
+.sw{height:clamp(104px,25vh,190px);border-radius:14px;background:#f4f1ea;transition:background .18s ease;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.sw.pop{animation:pop .18s ease}
+@keyframes pop{40%{transform:scale(1.035)}}
+.panel{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.pots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .08s}
+.pot:active{transform:scale(.94)}
+.pot .blob{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.55) 0 12%,transparent 36%),var(--c);box-shadow:0 4px 12px -4px var(--c),inset 0 -3px 6px rgba(0,0,0,.25)}
+.pot .pname{font-size:12.5px;font-weight:800;color:#e8ebff}
+.pot .cnt{position:absolute;top:4px;right:5px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#1b1d33;font-size:11.5px;font-weight:900;display:grid;place-items:center;padding:0 5px;opacity:0;transform:scale(.6);transition:.12s}
+.pot.on .cnt{opacity:1;transform:none}
+.pot[disabled]{opacity:.45}
+.tools{display:flex;gap:8px}
+.tbtn{flex:1;min-height:44px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:14.5px;font-weight:700;color:#dfe4ff}
+.tbtn:active{transform:scale(.97)}
+.tbtn:disabled{opacity:.38}
+.btn.decide{min-height:58px;font-size:19px;border-radius:20px}
+.btn.decide:disabled{opacity:.45;filter:grayscale(.4)}
+
+/* ── 겹쳐 보이는 창 ── */
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,8,18,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto}
+.card{width:min(420px,100%);background:#171a31;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:18px;box-shadow:0 24px 60px -10px rgba(0,0,0,.7);animation:up .22s ease}
+@keyframes up{from{transform:translateY(14px) scale(.97);opacity:0}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp-i{display:flex;flex-direction:column;gap:5px;align-items:center;font-size:12.5px;color:#b9bfe0}
+.sw.mini{width:100%;height:86px;border-radius:14px}
+.cmp-i code{font-size:11.5px;color:#8f96bd;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pct{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:14px 0 2px}
+.pct b{font-size:46px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pct span{color:#a2a9cc;font-size:14px}
+.stars{text-align:center;font-size:26px;letter-spacing:4px;color:#ffd23f;line-height:1.1}
+.stars .off{color:#3a3f63}
+.word{margin:6px 0 0;text-align:center;font-size:17px;font-weight:800}
+.tip{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(55,224,255,.1);color:#c9f3ff;font-size:14.5px;line-height:1.5;text-align:center}
+.recipe{margin:8px 0 0;text-align:center;color:#a2a9cc;font-size:13px}
+.card .row{margin-top:14px}
+.card.how h3{margin:0 0 10px;font-size:20px}
+.card.how ol{margin:0;padding-left:20px;color:#dfe4ff;font-size:14.5px;line-height:1.65}
+.card.how li{margin-bottom:6px}
+.card.how b{color:#fff}
+.card .hint{margin:10px 0 2px;font-size:13.5px;color:#ffd9a1;line-height:1.5}
+
+/* ── 5색 완료 ── */
+.done{justify-content:center;gap:12px;text-align:center;padding:8px 0}
+.done h2{margin:0;font-size:26px;font-weight:900}
+.lead2{margin:0;color:#b9bfe0;font-size:15px}
+.squares{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
+.sq{width:56px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.2);animation:up .3s ease backwards}
+.sq i{display:block;height:64px}
+.sq b{display:block;padding:5px 0 6px;font-size:12.5px;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06)}
+.avg{display:flex;justify-content:center;align-items:baseline;gap:10px}
+.avg span{color:#a2a9cc;font-size:15px}
+.avg b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+.avg em{font-style:normal;color:#ffd23f;font-size:20px;letter-spacing:2px}
+.avg em .off{color:#3a3f63}
+.dmsg{margin:0;color:#dfe4ff;font-size:15.5px;line-height:1.5}
+.foot{margin:4px 0 0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.bmc{font-size:13px;color:#ffd9a1;border-bottom:1px dashed rgba(255,217,161,.4);padding-bottom:1px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#12142a;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.4);animation:up .18s ease;max-width:88vw;text-align:center;word-break:break-all}
+@media (max-height:560px){ .brand{padding-top:6vh} .sw{height:26vh} }
+</style>
+<script>
+/* 방문 통계(GA4): 이름 없는 무작위 번호만 쓰고, 광고용 추적은 끕니다. 내 PC(localhost)에서는 보내지 않습니다. */
+(function(){
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  window.track=function(n,p){try{gtag('event',n,p||{});}catch(e){}};
+  var h=location.hostname;
+  if(h&&!/^(localhost|127[.]|0[.]0[.]0[.]0)/.test(h)){
+    var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id=G-LBVR1WXV96';document.head.appendChild(sc);
+    gtag('consent','default',{ad_storage:'denied',analytics_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+    gtag('js',new Date());
+    gtag('config','G-LBVR1WXV96',{allow_google_signals:false,allow_ad_personalization_signals:false});
+  }
+})();
+</script>
+</head>
+<body>
+
+<!-- 홈 -->
+<section id="scrHome" class="scr">
+  <div class="col home">
+    <a class="uj-home" href="../index.html" data-home aria-label="UJ ARCADE 홈으로" title="홈">⌂</a>
+    <div class="brand">
+      <div class="dots" aria-hidden="true"><i style="--c:#f24047"></i><i style="--c:#f8da40"></i><i style="--c:#406bf2"></i></div>
+      <h1>색깔 <em>배합소</em></h1>
+      <p class="lead">물감 다섯 색을 한 방울씩 섞어<br>목표 색을 맞혀요</p>
+    </div>
+    <div class="home-btns">
+      <button id="btnDaily" class="btn big" type="button">오늘의 5색 시작</button>
+      <div class="row">
+        <button id="btnPractice" class="btn mid" type="button">연습하기</button>
+        <button id="btnHow" class="btn mid" type="button">하는 법</button>
+      </div>
+      <p class="stat" id="homeStat"></p>
+    </div>
+    <div class="home-foot">
+      <a class="yt" href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener">▶ 만드는 과정 보러 가기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 플레이 -->
+<section id="scrPlay" class="scr" hidden>
+  <div class="col play">
+    <header class="top">
+      <button id="btnQuit" class="ic" type="button" aria-label="그만하기">←</button>
+      <div class="ttl"><b id="pMode">오늘의 5색</b><span id="pRound">1 / 5</span></div>
+      <button id="btnSnd" class="ic" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </header>
+    <div class="board">
+      <div class="sw-box">
+        <span class="lab">맞힐 색</span>
+        <div id="swTarget" class="sw" role="img" aria-label="맞힐 색"></div>
+      </div>
+      <div class="sw-box">
+        <span class="lab">내 물감 <b id="dropN">0/10</b></span>
+        <div id="swMine" class="sw" role="img" aria-label="내가 섞은 색"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pots" id="pots" role="group" aria-label="물감 넣기"></div>
+      <div class="tools">
+        <button id="btnUndo" class="tbtn" type="button">↩ 되돌리기</button>
+        <button id="btnClear" class="tbtn" type="button">🧽 다 비우기</button>
+      </div>
+      <button id="btnDone" class="btn big decide" type="button">이 색으로 결정!</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5색 완료 -->
+<section id="scrDone" class="scr" hidden>
+  <div class="col done">
+    <h2>오늘의 5색 완성!</h2>
+    <p class="lead2">오늘의 색 다섯 가지를 모두 만들었어요</p>
+    <div id="dSquares" class="squares"></div>
+    <div class="avg"><span>평균 일치도</span><b id="dAvg">0%</b><em id="dStars"></em></div>
+    <p id="dMsg" class="dmsg"></p>
+    <div class="row">
+      <button id="dCopy" class="btn mid" type="button">📋 결과 복사</button>
+      <button id="dRank" class="btn mid" type="button">🏆 기록 남기기</button>
+    </div>
+    <a id="dProof" class="btn hot" href="https://www.youtube.com/@ujnam2197/shorts" target="_blank" rel="noopener">📣 기록 인증하러 가기</a>
+    <div class="row">
+      <button id="dPractice" class="btn mid" type="button">🔁 연습하기</button>
+      <button id="dHome" class="btn mid" type="button">처음으로</button>
+    </div>
+    <p class="foot">
+      <a class="bmc" href="https://buymeacoffee.com/ujnam80" target="_blank" rel="noopener">☕ 개발자 커피 한 잔 후원</a>
+      <a class="yt" href="https://www.youtube.com/@ujnam2197" target="_blank" rel="noopener">▶ 만드는 과정 보러 가기</a>
+    </p>
+  </div>
+</section>
+
+<!-- 한 색 결과 -->
+<div id="ovResult" class="ov" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-label="색 결과">
+    <div class="cmp">
+      <div class="cmp-i"><span>맞힐 색</span><div id="rTarget" class="sw mini"></div><code id="rTHex"></code></div>
+      <div class="cmp-i"><span>내 색</span><div id="rMine" class="sw mini"></div><code id="rMHex"></code></div>
+    </div>
+    <div class="pct"><b id="rPct">0%</b><span>일치도</span></div>
+    <div id="rStars" class="stars"></div>
+    <p id="rWord" class="word"></p>
+    <p id="rTip" class="tip"></p>
+    <p id="rRecipe" class="recipe"></p>
+    <div class="row">
+      <button id="btnRetry" class="btn mid" type="button" hidden>이 색 다시</button>
+      <button id="btnNext" class="btn big" type="button">다음 색 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 하는 법 -->
+<div id="ovHow" class="ov" hidden>
+  <div class="card how" role="dialog" aria-modal="true" aria-label="하는 법">
+    <h3>하는 법</h3>
+    <ol>
+      <li>위에 <b>맞힐 색</b>이 나와요.</li>
+      <li>아래 물감을 누르면 <b>한 방울씩</b> 떨어져요. <b>내 물감</b> 색이 바로 바뀌고, 한 번에 10방울까지 넣을 수 있어요.</li>
+      <li>비슷해졌다 싶으면 <b>이 색으로 결정!</b> → 사람 눈에 얼마나 비슷한지 <b>일치도 %</b>로 알려 줘요.</li>
+      <li><b>오늘의 5색</b>은 하루에 한 번, 같은 날이면 모두 같은 5가지 색이에요. <b>연습하기</b>는 몇 번이든 다시 할 수 있어요.</li>
+    </ol>
+    <p class="hint">💡 노랑+파랑=초록, 빨강+노랑=주황, 흰색을 넣으면 파스텔, 검정은 한 방울만!</p>
+    <button id="btnHowClose" class="btn big" type="button">알겠어요</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){ return document.querySelector(s); };
+var $$=function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ───────── 물감 5색과 섞는 규칙 ─────────
+   물감은 빛이 아니라 색을 빨아들이는 잉크처럼 섞입니다(쿠벨카-뭉크 근사).
+   노랑+파랑은 초록빛으로, 빨강+파랑은 보랏빛으로, 흰색은 색을 맑게, 검정은 한 방울에 진하게. */
+var PAINTS=[
+  {name:'빨강', c:'#f24047', q:[0.0013,1.12,0.93]},
+  {name:'노랑', c:'#f8da40', q:[0.0008,0.012,1.12]},
+  {name:'파랑', c:'#406bf2', q:[1.12,0.40,0.0035]},
+  {name:'흰색', c:'#f7f7f5', q:[0.0004,0.0004,0.0004]},
+  {name:'검정', c:'#26262a', q:[2.6,2.6,2.6]}
+];
+var MAXD=10;
+var PAPER=[244,241,234];          /* 아무것도 안 넣은 빈 물감판 색 */
+var SHARE_URL='https://skadnrwhd-web.github.io/arcade/games/color-mix.html';
+
+function total(a){ return a[0]+a[1]+a[2]+a[3]+a[4]; }
+function mixRgb(counts){
+  var n=0, q0=0, q1=0, q2=0, i, c, p;
+  for(i=0;i<5;i++){ c=counts[i]; if(!c) continue; n+=c; p=PAINTS[i].q; q0+=c*p[0]; q1+=c*p[1]; q2+=c*p[2]; }
+  if(!n) return PAPER.slice();
+  q0/=n; q1/=n; q2/=n;
+  var ch=function(q){ return Math.round(255*Math.max(0, Math.min(1, 1+q-Math.sqrt(q*q+2*q)))); };
+  return [ch(q0), ch(q1), ch(q2)];
+}
+function rgbCss(r){ return 'rgb('+r[0]+','+r[1]+','+r[2]+')'; }
+function hexOf(r){ var h=function(v){ return ('0'+v.toString(16)).slice(-2); }; return ('#'+h(r[0])+h(r[1])+h(r[2])).toUpperCase(); }
+
+/* sRGB → CIELAB(D65) */
+function rgbLab(rgb){
+  var lin=function(v){ v/=255; return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+  var r=lin(rgb[0]), g=lin(rgb[1]), b=lin(rgb[2]);
+  var X=(0.4124564*r+0.3575761*g+0.1804375*b)/0.95047;
+  var Y=(0.2126729*r+0.7151522*g+0.0721750*b);
+  var Z=(0.0193339*r+0.1191920*g+0.9503041*b)/1.08883;
+  var f=function(t){ return t>0.008856 ? Math.cbrt(t) : (7.787*t+16/116); };
+  var fx=f(X), fy=f(Y), fz=f(Z);
+  return [116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+}
+/* 두 색이 사람 눈에 얼마나 다른지: CIEDE2000 색차 */
+function ciede2000(l1, l2){
+  var L1=l1[0], a1=l1[1], b1=l1[2], L2=l2[0], a2=l2[1], b2=l2[2];
+  var rad=Math.PI/180, deg=180/Math.PI;
+  var C1=Math.sqrt(a1*a1+b1*b1), C2=Math.sqrt(a2*a2+b2*b2), Cb=(C1+C2)/2, Cb7=Math.pow(Cb,7);
+  var G=0.5*(1-Math.sqrt(Cb7/(Cb7+Math.pow(25,7))));
+  var a1p=a1*(1+G), a2p=a2*(1+G);
+  var C1p=Math.sqrt(a1p*a1p+b1*b1), C2p=Math.sqrt(a2p*a2p+b2*b2);
+  var h1p=(C1p===0)?0:(Math.atan2(b1,a1p)*deg+360)%360;
+  var h2p=(C2p===0)?0:(Math.atan2(b2,a2p)*deg+360)%360;
+  var dLp=L2-L1, dCp=C2p-C1p, dhp;
+  if(C1p*C2p===0) dhp=0;
+  else if(Math.abs(h2p-h1p)<=180) dhp=h2p-h1p;
+  else if(h2p-h1p>180) dhp=h2p-h1p-360;
+  else dhp=h2p-h1p+360;
+  var dHp=2*Math.sqrt(C1p*C2p)*Math.sin(dhp*rad/2);
+  var Lbp=(L1+L2)/2, Cbp=(C1p+C2p)/2, hbp;
+  if(C1p*C2p===0) hbp=h1p+h2p;
+  else if(Math.abs(h1p-h2p)<=180) hbp=(h1p+h2p)/2;
+  else if(h1p+h2p<360) hbp=(h1p+h2p+360)/2;
+  else hbp=(h1p+h2p-360)/2;
+  var T=1-0.17*Math.cos((hbp-30)*rad)+0.24*Math.cos(2*hbp*rad)+0.32*Math.cos((3*hbp+6)*rad)-0.20*Math.cos((4*hbp-63)*rad);
+  var dT=30*Math.exp(-Math.pow((hbp-275)/25,2));
+  var Cbp7=Math.pow(Cbp,7), Rc=2*Math.sqrt(Cbp7/(Cbp7+Math.pow(25,7)));
+  var Lm=Lbp-50, Sl=1+0.015*Lm*Lm/Math.sqrt(20+Lm*Lm), Sc=1+0.045*Cbp, Sh=1+0.015*Cbp*T;
+  var Rt=-Math.sin(2*dT*rad)*Rc;
+  var t1=dLp/Sl, t2=dCp/Sc, t3=dHp/Sh;
+  return Math.sqrt(t1*t1+t2*t2+t3*t3+Rt*t2*t3);
+}
+/* 색차 → 일치도 % (0~100) */
+function matchPct(de){ return Math.max(0, Math.min(100, Math.round(100*Math.exp(-Math.pow(de/10, 1.7))))); }
+function starsOf(pct){ return pct>=95?3 : pct>=82?2 : pct>=60?1 : 0; }
+var PAPER_LAB=rgbLab(PAPER);
+
+/* ───────── 오늘의 색 정하기 (날짜로 정해지면 모두 같은 5색) ───────── */
+function hashStr(s){ var h=2166136261>>>0; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ var a=seed>>>0; return function(){ a=a+0x6D2B79F5|0; var t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffled(arr, r){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pickRecipe(r, avoid){
+  for(var t=0;t<800;t++){
+    var kinds = r()<0.45 ? 2 : 3;
+    var pool = shuffled([0,1,2,3,4], r).slice(0, kinds);
+    if(pool.indexOf(4)>=0 && kinds>2) continue;     /* 검정은 한 색과만 */
+    var counts=[0,0,0,0,0], tot=0;
+    for(var i=0;i<pool.length;i++){ var p=pool[i], n=(p===4)?1:(1+Math.floor(r()*3)); counts[p]=n; tot+=n; }
+    if(tot<2 || tot>6) continue;
+    var lab=rgbLab(mixRgb(counts));
+    if(lab[0]<24 || lab[0]>90) continue;                                  /* 너무 어둡거나 너무 밝은 색은 뺀다 */
+    if(Math.sqrt(lab[1]*lab[1]+lab[2]*lab[2])<14) continue;               /* 회색빛은 뺀다 */
+    if(ciede2000(lab, PAPER_LAB)<24) continue;
+    var ok=true;
+    for(var k=0;k<avoid.length;k++) if(ciede2000(lab, avoid[k])<24){ ok=false; break; }
+    if(!ok) continue;
+    return counts;
+  }
+  return [2,1,0,0,0];
+}
+function dailyRecipes(dateKey){
+  var r=rng(hashStr('colormix:'+dateKey)), out=[], labs=[], guard=0;
+  while(out.length<5 && guard<80){
+    guard++;
+    var c=pickRecipe(r, labs);
+    if(out.some(function(o){ return o.join()===c.join(); })) continue;
+    out.push(c); labs.push(rgbLab(mixRgb(c)));
+  }
+  while(out.length<5) out.push([2,1,0,0,0]);
+  return out;
+}
+
+/* ───────── 저장 ───────── */
+var KEY='colorMix.v1';
+function todayKey(){ return new Date(Date.now()+9*3600*1000).toISOString().slice(0,10); }
+function freshDaily(){ return {date:todayKey(), results:[], done:false}; }
+var save;
+try{ save=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ save=null; }
+if(!save || typeof save!=='object') save={};
+if(!save.daily || save.daily.date!==todayKey()) save.daily=freshDaily();
+if(typeof save.practiceBest!=='number') save.practiceBest=0;
+if(typeof save.sound!=='boolean') save.sound=true;
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+
+var S={view:'home', kind:'daily', idx:0, target:null, tRgb:null, tLab:null, counts:[0,0,0,0,0], stack:[], locked:false};
+
+/* ───────── 소리 ───────── */
+var AC=null;
+function beep(freq, dur, type, vol){
+  if(!save.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended') AC.resume();
+    var t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+function beepResult(stars){
+  var notes = stars===3 ? [523,659,784,1046] : stars===2 ? [523,659,784] : stars===1 ? [440,523] : [330,262];
+  notes.forEach(function(f,i){ setTimeout(function(){ beep(f, .16, 'sine', .06); }, i*90); });
+}
+function updSnd(){ var b=$('#btnSnd'); b.textContent = save.sound ? '🔊' : '🔇'; b.setAttribute('aria-label', save.sound ? '소리 끄기' : '소리 켜기'); }
+
+/* ───────── 알림 한 줄 ───────── */
+var toastT=null;
+function toast(msg){ var el=$('#toast'); el.textContent=msg; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(function(){ el.hidden=true; }, 1700); }
+
+/* ───────── 화면 그리기 ───────── */
+function show(view){
+  S.view=view;
+  $('#scrHome').hidden = view!=='home';
+  $('#scrPlay').hidden = view!=='play';
+  $('#scrDone').hidden = view!=='done';
+  try{ window.scrollTo(0,0); }catch(e){}
+}
+function buildPots(){
+  var box=$('#pots'); box.innerHTML='';
+  PAINTS.forEach(function(p, i){
+    var b=document.createElement('button'); b.type='button'; b.className='pot'; b.setAttribute('data-i', i);
+    b.setAttribute('aria-label', p.name+' 물감 한 방울 넣기');
+    b.innerHTML='<span class="blob" style="--c:'+p.c+'"></span><span class="pname">'+p.name+'</span><span class="cnt" aria-hidden="true">0</span>';
+    b.addEventListener('click', function(){ addDrop(i); });
+    box.appendChild(b);
+  });
+}
+function paintMine(pop){
+  var el=$('#swMine');
+  el.style.background=rgbCss(mixRgb(S.counts));
+  if(pop){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  var tot=total(S.counts);
+  $('#dropN').textContent=tot+'/'+MAXD;
+  $$('.pot').forEach(function(b, i){
+    var n=S.counts[i];
+    b.classList.toggle('on', n>0);
+    b.querySelector('.cnt').textContent=n;
+    b.disabled = S.locked || tot>=MAXD;
+  });
+  $('#btnUndo').disabled = S.locked || !S.stack.length;
+  $('#btnClear').disabled = S.locked || !tot;
+  $('#btnDone').disabled = S.locked || tot<1;
+}
+
+/* ───────── 플레이 ───────── */
+function addDrop(i){
+  if(S.locked) return;
+  if(total(S.counts)>=MAXD){ toast('한 번에 10방울까지 넣을 수 있어요'); return; }
+  S.counts[i]++; S.stack.push(i);
+  paintMine(true); beep(340+i*70, .06, 'sine', .05);
+}
+function undo(){
+  if(S.locked || !S.stack.length) return;
+  var i=S.stack.pop(); S.counts[i]--;
+  paintMine(true); beep(270, .05, 'sine', .04);
+}
+function clearAll(){
+  if(S.locked || !total(S.counts)) return;
+  S.counts=[0,0,0,0,0]; S.stack=[];
+  paintMine(true); beep(220, .08, 'triangle', .04);
+}
+function recipeText(rec){
+  var out=[]; for(var i=0;i<5;i++) if(rec[i]>0) out.push(PAINTS[i].name+' '+rec[i]);
+  return out.join(' + ');
+}
+function tipFor(counts, tLab, curDe){
+  if(curDe<=1.2) return '완벽해요! 사람 눈에는 거의 같은 색이에요.';
+  var best=null, tot=total(counts), i, c2, d;
+  for(i=0;i<5;i++){
+    if(tot<MAXD){
+      c2=counts.slice(); c2[i]++; d=ciede2000(tLab, rgbLab(mixRgb(c2)));
+      if(d<curDe-0.05 && (!best || d<best.d)) best={d:d, text:PAINTS[i].name+'을 1방울 더해 보세요'};
+    }
+    if(counts[i]>0){
+      c2=counts.slice(); c2[i]--; d=ciede2000(tLab, rgbLab(mixRgb(c2)));
+      if(d<curDe-0.05 && (!best || d<best.d)) best={d:d, text:PAINTS[i].name+'을 1방울 덜어 보세요'};
+    }
+  }
+  if(best) return best.text;
+  if(tot>=MAXD) return '10방울을 다 채웠어요. 비우고 처음부터 다시 섞어 보세요.';
+  return '한 방울만 바꿔서는 잘 가까워지지 않아요. 비우고 처음부터 다시 섞어 보세요.';
+}
+function starHtml(n){
+  var s='';
+  for(var i=0;i<3;i++) s += i<n ? '★' : '<span class="off">★</span>';
+  return s;
+}
+
+function startRound(kind, idx){
+  S.kind=kind; S.idx=idx; S.locked=false;
+  var rec = kind==='daily' ? dailyRecipes(todayKey())[idx]
+                           : pickRecipe(rng((Date.now() ^ Math.floor(Math.random()*0x7fffffff))>>>0), []);
+  S.target=rec.slice(); S.tRgb=mixRgb(rec); S.tLab=rgbLab(S.tRgb);
+  S.counts=[0,0,0,0,0]; S.stack=[];
+  $('#swTarget').style.background=rgbCss(S.tRgb);
+  $('#pMode').textContent = kind==='daily' ? '오늘의 5색' : '연습';
+  $('#pRound').textContent = kind==='daily' ? (idx+1)+' / 5' : '좋아하는 대로';
+  $('#btnRetry').hidden = kind==='daily';
+  $('#btnNext').textContent = (kind==='daily' && idx>=4) ? '결과 보기 →' : '다음 색 →';
+  if(window.track){ try{ window.track('color_round_start', {mode:kind, idx:idx}); }catch(e){} }
+  paintMine(false);
+  show('play');
+}
+
+function decide(){
+  if(S.locked || total(S.counts)<1) return;
+  S.locked=true;
+  var mine=mixRgb(S.counts), mLab=rgbLab(mine);
+  var de=ciede2000(S.tLab, mLab), pct=matchPct(de), stars=starsOf(pct);
+  var res={pct:pct, stars:stars, t:S.tRgb.slice(), m:mine.slice(), rec:S.target.slice()};
+  if(S.kind==='daily'){
+    save.daily.results.push(res);
+    save.daily.done = save.daily.results.length>=5;
+    persist();
+  } else if(pct>save.practiceBest){
+    save.practiceBest=pct; persist();
+  }
+  $('#rTarget').style.background=rgbCss(res.t);
+  $('#rMine').style.background=rgbCss(res.m);
+  $('#rTHex').textContent=hexOf(res.t);
+  $('#rMHex').textContent=hexOf(res.m);
+  $('#rPct').textContent=pct+'%';
+  $('#rStars').innerHTML=starHtml(stars);
+  $('#rWord').textContent = stars===3 ? '거의 똑같아요!' : stars===2 ? '꽤 비슷해요!' : stars===1 ? '느낌은 맞아요!' : '좀 다른 색이에요';
+  $('#rTip').textContent = tipFor(S.counts, S.tLab, de);
+  $('#rRecipe').textContent = '이 색을 만든 조합 · ' + recipeText(S.target);
+  $('#ovResult').hidden=false;
+  paintMine(false);
+  beepResult(stars);
+  if(window.track){ try{ window.track('color_round_done', {mode:S.kind, pct:pct, stars:stars}); }catch(e){} }
+  try{ $('#btnNext').focus({preventScroll:true}); }catch(e){}
+}
+
+function nextRound(){
+  $('#ovResult').hidden=true;
+  if(S.kind==='daily'){
+    if(save.daily.results.length>=5) showDone();
+    else startRound('daily', save.daily.results.length);
+  } else {
+    startRound('practice', 0);
+  }
+}
+function retrySame(){
+  if(S.kind!=='practice') return;
+  $('#ovResult').hidden=true;
+  S.counts=[0,0,0,0,0]; S.stack=[]; S.locked=false;
+  paintMine(false);
+}
+
+/* ───────── 오늘의 5색 결과 ───────── */
+var EMO=[['🟥',[229,57,53]],['🟧',[255,152,0]],['🟨',[253,216,53]],['🟩',[67,160,71]],['🟦',[30,136,229]],['🟪',[142,36,170]],['🟫',[109,76,65]],['⬛',[30,30,30]],['⬜',[240,240,240]]];
+function emojiFor(rgb){
+  var lab=rgbLab(rgb), best=null;
+  EMO.forEach(function(e){ var d=ciede2000(lab, rgbLab(e[1])); if(!best || d<best.d) best={d:d, e:e[0]}; });
+  return best.e;
+}
+function dailyAvg(){ var rs=save.daily.results, s=0; rs.forEach(function(r){ s+=r.pct; }); return rs.length ? s/rs.length : 0; }
+function shareText(){
+  var rs=save.daily.results, d=todayKey().slice(5).replace('-','/');
+  var line=rs.map(function(r){ return emojiFor(r.t)+' '+r.pct+'%'; }).join(' · ');
+  return '🎨 색깔 배합소 · 오늘의 5색 ('+d+')\n'+line+'\n평균 '+(Math.round(dailyAvg()*10)/10).toFixed(1)+'%\n'+SHARE_URL;
+}
+function copyText(t){
+  var fallback=function(){
+    try{
+      var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.top='-100px'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      var ok=document.execCommand('copy'); ta.remove();
+      toast(ok ? '결과를 복사했어요! 댓글에 붙여 넣어 주세요' : t.split('\n')[0]);
+    }catch(e){ toast(t.split('\n')[0]); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){ toast('결과를 복사했어요! 댓글에 붙여 넣어 주세요'); }, fallback);
+  } else fallback();
+}
+function showDone(){
+  var rs=save.daily.results; if(rs.length<5) return;
+  var box=$('#dSquares'); box.innerHTML='';
+  rs.forEach(function(r, i){
+    var d=document.createElement('div'); d.className='sq'; d.style.animationDelay=(i*70)+'ms';
+    var t=document.createElement('i'); t.style.background=rgbCss(r.t);
+    var b=document.createElement('b'); b.textContent=r.pct+'%';
+    d.appendChild(t); d.appendChild(b); box.appendChild(d);
+  });
+  var avg=dailyAvg();
+  $('#dAvg').textContent=(Math.round(avg*10)/10).toFixed(1)+'%';
+  $('#dStars').innerHTML=starHtml(starsOf(avg));
+  $('#dMsg').textContent = avg>=95 ? '눈이 정말 좋으시네요! 색을 척 보면 알겠어요.' : avg>=85 ? '색 감각이 썩 좋아요! 조금만 더 가까우면 되겠어요.' : avg>=70 ? '잘했어요! 다음엔 한 방울씩 조절해 보세요.' : '괜찮아요. 연습하면 금방 눈이 트여요!';
+  show('done');
+  if(window.track){ try{ window.track('color_daily_done', {avg:Math.round(avg*10)/10, stars:starsOf(avg)}); }catch(e){} }
+  if(window.ArcadeRank){
+    ArcadeRank.show({ id:'color-mix', score:Math.round(avg*100), delay:1600,
+      cancelIf:function(){ return $('#scrDone').hidden || !$('#ovResult').hidden; } });
+  }
+}
+
+/* ───────── 홈 ───────── */
+function showHome(){
+  if(!save.daily || save.daily.date!==todayKey()){ save.daily=freshDaily(); persist(); }
+  var d=save.daily, btn=$('#btnDaily'), stat=$('#homeStat');
+  if(d.done){
+    btn.textContent='오늘의 5색 결과 보기 ('+(Math.round(dailyAvg()*10)/10)+'%)';
+  } else if(d.results.length>0){
+    btn.textContent='오늘의 5색 이어서 하기 ('+d.results.length+'/5)';
+  } else {
+    btn.textContent='오늘의 5색 시작';
+  }
+  stat.textContent = save.practiceBest>0 ? ('연습 최고 일치도 '+save.practiceBest+'%') : '하루에 한 번, 오늘의 색 5가지';
+  updSnd();
+  show('home');
+}
+function startDaily(){
+  if(!save.daily || save.daily.date!==todayKey()){ save.daily=freshDaily(); persist(); }
+  if(save.daily.done){ showDone(); return; }
+  startRound('daily', save.daily.results.length);
+}
+function startPractice(){ startRound('practice', 0); }
+function leavePlay(){ $('#ovResult').hidden=true; showHome(); }
+
+/* ───────── 하는 법 ───────── */
+function openHow(){ $('#ovHow').hidden=false; }
+function closeHow(){ $('#ovHow').hidden=true; }
+
+/* ───────── 버튼 연결 ───────── */
+buildPots();
+$('#btnDaily').addEventListener('click', startDaily);
+$('#btnPractice').addEventListener('click', startPractice);
+$('#btnHow').addEventListener('click', openHow);
+$('#btnHowClose').addEventListener('click', closeHow);
+$('#ovHow').addEventListener('click', function(e){ if(e.target===this) closeHow(); });
+$('#btnQuit').addEventListener('click', leavePlay);
+$('#btnSnd').addEventListener('click', function(){ save.sound=!save.sound; persist(); updSnd(); if(save.sound) beep(660,.08,'sine',.05); });
+$('#btnUndo').addEventListener('click', undo);
+$('#btnClear').addEventListener('click', clearAll);
+$('#btnDone').addEventListener('click', decide);
+$('#btnNext').addEventListener('click', nextRound);
+$('#btnRetry').addEventListener('click', retrySame);
+$('#dCopy').addEventListener('click', function(){ copyText(shareText()); });
+$('#dProof').addEventListener('click', function(){ copyText(shareText()); });
+$('#dRank').addEventListener('click', function(){ if(window.ArcadeRank) ArcadeRank.open({ id:'color-mix' }); });
+$('#dPractice').addEventListener('click', startPractice);
+$('#dHome').addEventListener('click', showHome);
+
+/* 키보드: 1~5 물감, 백스페이스 되돌리기, 엔터 결정, ESC 그만하기 */
+window.addEventListener('keydown', function(e){
+  if(!$('#ovHow').hidden){ if(e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); closeHow(); } return; }
+  if(!$('#ovResult').hidden){
+    var ae=document.activeElement;
+    if((e.key==='Enter' || e.key===' ') && !(ae && ae.closest && ae.closest('#ovResult'))){ e.preventDefault(); nextRound(); }
+    return;
+  }
+  if(S.view!=='play') return;
+  if(e.key>='1' && e.key<='5'){ addDrop(+e.key-1); }
+  else if(e.key==='Backspace'){ e.preventDefault(); undo(); }
+  else if(e.key==='Enter'){ e.preventDefault(); decide(); }
+  else if(e.key==='Escape'){ leavePlay(); }
+});
+
+/* 시험용 손잡이 */
+window.__colormix={
+  state:S, save:save, dailyRecipes:dailyRecipes, pickRecipe:pickRecipe, mixRgb:mixRgb, rgbLab:rgbLab,
+  ciede2000:ciede2000, matchPct:matchPct, starsOf:starsOf, total:total, tipFor:tipFor, shareText:shareText,
+  addDrop:addDrop, undo:undo, clearAll:clearAll, decide:decide, nextRound:nextRound, retrySame:retrySame,
+  startDaily:startDaily, startPractice:startPractice, showHome:showHome, showDone:showDone, leavePlay:leavePlay,
+  todayKey:todayKey, hexOf:hexOf, emojiFor:emojiFor
+};
+
+showHome();
+})();
+</script>
+<script src="../rank.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
